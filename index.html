@@ -72,7 +72,12 @@ textarea.in{min-height:90px;resize:vertical}
 .me b{display:block}.me small{color:var(--mut)}
 .me button{border:0;background:none;color:var(--blue);font-weight:700;font-size:14px;padding:8px 0}
 .big{display:grid;gap:12px;margin-top:10px}
-.big button{border:0;border-radius:18px;padding:22px 18px;text-align:left;min-height:130px;display:flex;flex-direction:column;justify-content:space-between}
+.big button{border:0;border-radius:18px;padding:18px;text-align:left;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.big .art{position:absolute;right:10px;top:10px;width:118px;height:98px;opacity:.95}
+.big .art svg{width:100%;height:100%}
+.big .d .art{color:#fff}
+.big .bt{display:flex;flex-direction:column;gap:6px;margin-top:auto;max-width:72%}
+.big .bt b{max-width:60%}
 .big .d{background:var(--ink);color:#fff}.big .o{background:var(--or);color:var(--ink)}
 .big b{font-family:Oswald,sans-serif;text-transform:uppercase;font-size:25px;font-weight:600}
 .big small{font-size:14px;opacity:.85}
@@ -112,8 +117,8 @@ const pills = (cur, act, list) => `<div class="chips">${list.map(v => `<button t
 
 const me = () => ({ fio: ls.get("pm_fio", ""), org: ls.get("pm_org", ""), ct: ls.get("pm_ct", ""), who: ls.get("pm_who", "") });
 const S = { scr: !B ? "pick" : service ? "help" : "ticket", cats: ls.get("pm_cats", A.CATS), t: null, r: null, err: "", busy: false, last: null, offline: false, edit: false };
-const blankT = () => { const m = me(); return { urgent: false, cat: "", floor: "", place: "", text: "", photo: "", who: m.who, fio: m.fio, ct: m.ct }; };
-const blankR = () => { const m = me(); return { fio: m.fio, org: m.org, rooms: [], goal: "" }; };
+const blankT = () => { const m = me(); return { urgent: false, cat: "", floor: "", place: "", text: "", photo: "", who: m.who === "Другое" ? "" : m.who, whox: "", fio: m.fio, ct: m.ct }; };
+const blankR = () => { const m = me(); return { fio: m.fio, org: m.org, rooms: [], goal: "", goalx: "", n: 1, extra: [] }; };
 S.t = blankT(); S.r = blankR();
 
 function head() { return `<div class="hd"><img src="logo.png" alt=""><div><b>Добрый ассистент 547</b><small>${esc(B.n)} · ${esc(B.a)}</small></div></div>`; }
@@ -123,10 +128,13 @@ function scrPick() {
   return `<div class="hd"><img src="logo.png" alt=""><div><b>Добрый ассистент 547</b><small>Московская школа 547</small></div></div><h1>Где вы?</h1>
   <div class="pick">${A.ORDER.map(k => `<a href="?b=${k}${service ? "&s=1" : ""}"><span class="bb" style="background:${A.B[k].color}">${esc(A.B[k].c)}</span><span><b>${esc(A.B[k].n)}</b><br><small style="color:var(--mut)">${esc(A.B[k].a)}</small></span></a>`).join("")}</div>`;
 }
+const ART_DOOR = `<svg viewBox="0 0 120 100" aria-hidden="true"><rect x="22" y="10" width="52" height="82" rx="4" fill="none" stroke="currentColor" stroke-width="4"/><path d="M26 14 L58 22 L58 92 L26 88 Z" fill="#D88644" stroke="#D88644" stroke-width="3" stroke-linejoin="round"/><circle cx="51" cy="56" r="3.5" fill="#282E3C"/><path d="M10 92 H108" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M80 74 h10 v9 h10 v9" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="92" cy="30" r="9" fill="none" stroke="currentColor" stroke-width="4"/><path d="M92 39 v22 M92 50 h7 M92 57 h5" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>`;
+const ART_FIX = `<svg viewBox="0 0 120 100" aria-hidden="true"><g transform="translate(36,8) scale(3.5)"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" fill="#282E3C"/><circle cx="4.3" cy="19.7" r=".9" fill="#D88644"/></g><path d="M16 22 l10 8 M10 44 h13 M24 64 l9 -6" stroke="#282E3C" stroke-width="4" stroke-linecap="round"/></svg>`;
 function scrHelp() {
   return `${head()}${queueNote()}<h1>Чем помочь?</h1><div class="big">
-  <button class="d" data-a="go" data-v="room"><b>Вход в техпомещение</b><small>Отметиться перед входом: подвал, ИТП, щитовые, крыша</small></button>
-  <button class="o" data-a="go" data-v="ticket"><b>Что-то сломалось</b><small>Сообщить о поломке в этом здании</small></button></div>`;
+  <button class="d" data-a="go" data-v="room"><span class="art">${ART_DOOR}</span><span class="bt"><b>Вход в техпомещение</b><small>Отметиться перед входом: подвал, ИТП, щитовые, крыша</small></span></button>
+  <button class="o" data-a="go" data-v="ticket"><span class="art">${ART_FIX}</span><span class="bt"><b>Что-то сломалось</b><small>Сообщить о поломке в этом здании</small></span></button></div>
+  <p class="note" style="margin-top:14px">Отметка нужна, чтобы было известно, кто и когда заходил в техпомещение.</p>`;
 }
 function scrTicket() {
   const t = S.t, food = t.cat === "Питание";
@@ -139,7 +147,8 @@ function scrTicket() {
   <div class="lbl">Место</div><input class="in" id="place" maxlength="120" placeholder="Кабинет, коридор, туалет у столовой…" value="${esc(t.place)}">
   <div class="lbl">Фото</div><div class="lnkp"><label>＋ Снять<input type="file" accept="image/*" capture="environment" id="ph1"></label><label>＋ Из галереи<input type="file" accept="image/*" id="ph2"></label></div>
   ${t.photo ? `<div class="thumb"><img src="${t.photo}" alt="">Фото прикреплено <button type="button" data-a="rmphoto">Убрать</button></div>` : ""}</div>`}
-  <div class="sec soft"><h2>О вас <span>можно не заполнять</span></h2>${pills(t.who, "who", A.WHO)}
+  <div class="sec soft${S.err && t.who === "Другое" && !t.whox.trim() ? " bad" : ""}" id="secwho"><h2>О вас <span>можно не заполнять</span></h2>${pills(t.who, "who", A.WHO)}
+  ${t.who === "Другое" ? `<div class="lbl" style="margin-top:12px">Кто вы?</div><input class="in" id="whox" maxlength="32" placeholder="Например: охранник, повар, гость" value="${esc(t.whox)}">` : ""}
   <div class="lbl" style="margin-top:12px">ФИО</div><input class="in" id="fio" maxlength="120" autocomplete="name" placeholder="Как к вам обращаться" value="${esc(t.fio)}">
   <div class="lbl">Телефон или почта</div><input class="in" id="ct" maxlength="120" placeholder="Чтобы уточнить детали" value="${esc(t.ct)}"></div>
   <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -161,9 +170,13 @@ function scrRoom() {
   ${known ? `<div class="me"><div><b>${esc(m.fio)}</b><small>${esc(m.org)}</small></div><button type="button" data-a="notme">Не вы?</button></div>` :
   `<div class="sec soft${S.err && (r.fio.trim().length < 2 || !r.org.trim()) ? " bad" : ""}"><h2>Кто заходит <span>телефон запомнит</span></h2><div class="lbl">ФИО</div><input class="in" id="rfio" maxlength="120" autocomplete="off" value="${esc(r.fio)}">
   <div class="lbl">Организация</div><input class="in" id="rorg" maxlength="120" autocomplete="off" value="${esc(r.org)}"></div>`}
-  <div class="sec${S.err && !n ? " bad" : ""}"><h2>Куда <span>можно несколько</span></h2>
+  <div class="sec"><h2>Сколько вас заходит?</h2>${seg(String(r.n), "cnt", ["1", "2", "3", "4", "5", "6"])}</div>
+  ${r.extra.map((p, i) => `<div class="sec soft${S.err && (p.fio.trim().length < 2 || !p.org.trim()) ? " bad" : ""}" id="px${i}"><h2>Человек ${i + 2}</h2><div class="lbl">ФИО</div><input class="in" id="pf${i}" maxlength="120" autocomplete="off" value="${esc(p.fio)}">
+  <div class="lbl">Организация</div><input class="in" id="po${i}" maxlength="120" autocomplete="off" value="${esc(p.org)}"></div>`).join("")}
+  <div class="sec${S.err && !n ? " bad" : ""}" id="secrooms"><h2>Куда <span>можно несколько</span></h2>
   ${B.rooms.map(g => `<div class="lbl">${esc(g[0])}</div><div class="tiles">${g[1].map(x => ct(r.rooms.includes(x), "room", x, x)).join("")}</div>`).join("")}</div>
-  <div class="sec${S.err && !r.goal ? " bad" : ""}"><h2>Зачем</h2>${pills(r.goal, "goal", A.GOALS)}</div>
+  <div class="sec${S.err && (!r.goal || (r.goal === "Другое" && !r.goalx.trim())) ? " bad" : ""}" id="secgoal"><h2>Зачем</h2>${pills(r.goal, "goal", A.GOALS)}
+  ${r.goal === "Другое" ? `<div class="lbl">Напишите, зачем заходите</div><input class="in" id="goalx" maxlength="32" placeholder="Например: забрать инвентарь" value="${esc(r.goalx)}">` : ""}</div>
   <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
   <button class="btn d" data-a="sendR" ${S.busy ? 'aria-busy="true"' : ""}>${S.busy ? "Отправляю…" : esc(lab)}</button>
   ${S.err ? `<div class="err">${esc(S.err)}</div>` : ""}`;
@@ -171,7 +184,7 @@ function scrRoom() {
 function scrRoomDone() {
   const l = S.last, t = new Date(l.ts).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
   return `${head()}<div class="done"><div class="ring" style="background:#E3EBE1">${check("#5E7D5A")}</div>
-  <h1>Вы отмечены</h1><p>${t} · ${esc(l.rooms.join(", "))}</p>
+  <h1>${l.n > 1 ? "Вы отмечены · " + l.n + " чел." : "Вы отмечены"}</h1><p>${t} · ${esc(l.rooms.join(", "))}</p>
   <div class="pill">${l.offline ? "Сейчас нет интернета: отметка сохранена на телефоне и отправится, когда появится связь. Можно заходить." : "Можно заходить. Хорошей работы!"}</div>
   <button class="btn l" data-a="go" data-v="${service ? "help" : "room"}">На главный экран</button></div>`;
 }
@@ -182,7 +195,8 @@ function render() {
   $("app").innerHTML = f();
 }
 function syncInputs() {
-  [["text","t","text"],["place","t","place"],["fio","t","fio"],["ct","t","ct"],["rfio","r","fio"],["rorg","r","org"]].forEach(([id,o,k]) => { const el = $(id); if (el) S[o][k] = el.value; });
+  if (S.r && S.r.extra) S.r.extra.forEach((p, i) => { const f = $("pf" + i), o = $("po" + i); if (f) p.fio = f.value; if (o) p.org = o.value; });
+  [["text","t","text"],["place","t","place"],["fio","t","fio"],["ct","t","ct"],["whox","t","whox"],["rfio","r","fio"],["rorg","r","org"],["goalx","r","goalx"]].forEach(([id,o,k]) => { const el = $(id); if (el) S[o][k] = el.value; });
 }
 
 /* ---------- отправка и офлайн-очередь ---------- */
@@ -238,10 +252,11 @@ document.addEventListener("click", async e => {
   if (a === "urg") t.urgent = !t.urgent;
   else if (a === "cat") t.cat = t.cat === v ? "" : v;
   else if (a === "floor") t.floor = t.floor === v ? "" : v;
-  else if (a === "who") t.who = t.who === v ? "" : v;
+  else if (a === "who") { t.who = t.who === v ? "" : v; if (t.who === "Другое") setTimeout(() => { const f = $("whox"); if (f) f.focus(); }, 0); }
   else if (a === "rmphoto") t.photo = "";
   else if (a === "room") r.rooms = r.rooms.includes(v) ? r.rooms.filter(x => x !== v) : r.rooms.concat(v);
-  else if (a === "goal") r.goal = r.goal === v ? "" : v;
+  else if (a === "cnt") { const k = +v; r.n = k; while (r.extra.length < k - 1) r.extra.push({ fio: "", org: "" }); r.extra.length = k - 1; }
+  else if (a === "goal") { r.goal = r.goal === v ? "" : v; if (r.goal === "Другое") setTimeout(() => { const f = $("goalx"); if (f) f.focus(); }, 0); }
   else if (a === "notme") { S.edit = true; r.fio = ""; r.org = ""; }
   else if (a === "go") { S.scr = v; S.err = ""; if (v === "room") S.r = blankR(); if (v === "ticket") S.t = blankT(); scrollTo(0, 0); }
   else if (a === "again") { S.t = blankT(); S.scr = "ticket"; S.err = ""; scrollTo(0, 0); }
@@ -263,13 +278,13 @@ document.addEventListener("change", async e => {
 
 async function sendTicket() {
   const t = S.t;
-  const miss = [!t.cat && "выберите, что сломалось", !t.text.trim() && "опишите, что случилось"].filter(Boolean);
-  if (miss.length) { S.err = "Чтобы отправить, " + miss.join(" и ") + "."; render(); $("secwhat").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  const miss = [!t.cat && "выберите, что сломалось", !t.text.trim() && "опишите, что случилось", t.who === "Другое" && !t.whox.trim() && "напишите, кто вы"].filter(Boolean);
+  if (miss.length) { S.err = "Чтобы отправить, " + miss.join(", ") + "."; render(); const tgt = (!t.cat || !t.text.trim()) ? "secwhat" : "secwho"; $(tgt).scrollIntoView({ behavior: "smooth", block: "start" }); if (tgt === "secwho") $("whox").focus({ preventScroll: true }); return; }
   S.err = ""; S.busy = true; render();
-  ls.set("pm_fio", t.fio.trim()); ls.set("pm_ct", t.ct.trim()); ls.set("pm_who", t.who);
+  ls.set("pm_fio", t.fio.trim()); ls.set("pm_ct", t.ct.trim()); ls.set("pm_who", t.who === "Другое" ? "" : t.who);
   const food = t.cat === "Питание";
   const data = { b: bcode, urgent: t.urgent, cat: t.cat, text: t.text, floor: food ? "" : t.floor, place: food ? "" : t.place,
-    who: t.who, fio: t.fio, contact: t.ct, photo: food ? "" : t.photo, ts: new Date().toISOString(), website: ($("website") || {}).value || "" };
+    who: t.who === "Другое" ? "Другое: " + t.whox.trim() : t.who, fio: t.fio, contact: t.ct, photo: food ? "" : t.photo, ts: new Date().toISOString(), website: ($("website") || {}).value || "" };
   const res = await sendOrQueue("ticket", data);
   S.busy = false;
   if (res.error) { S.err = res.error; render(); return; }
@@ -279,15 +294,29 @@ async function sendTicket() {
 async function sendRoom() {
   const r = S.r, m = me(), known = m.fio && m.org && !S.edit;
   const fio = known ? m.fio : r.fio.trim(), org = known ? m.org : r.org.trim();
-  const miss = [fio.length < 2 && "ФИО", !org && "организацию", !r.rooms.length && "помещение", !r.goal && "зачем заходите"].filter(Boolean);
-  if (miss.length) { S.err = "Укажите: " + miss.join(", ") + "."; render(); return; }
+  const badMe = fio.length < 2 || !org;
+  const badX = r.extra.findIndex(p => p.fio.trim().length < 2 || !p.org.trim());
+  const goalBad = !r.goal || (r.goal === "Другое" && !r.goalx.trim());
+  const miss = [badMe && "ваши ФИО и организацию", badX >= 0 && "ФИО и организацию каждого человека", !r.rooms.length && "помещение", goalBad && (r.goal === "Другое" ? "зачем заходите — напишите словами" : "зачем заходите")].filter(Boolean);
+  if (miss.length) { S.err = "Укажите: " + miss.join(", ") + "."; render();
+    const go = (id, f) => { const el = $(id); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); const ff = f && $(f); if (ff) ff.focus({ preventScroll: true }); };
+    if (!known && badMe) window.scrollTo({ top: 0, behavior: "smooth" });
+    else if (badX >= 0) go("px" + badX, r.extra[badX].fio.trim().length < 2 ? "pf" + badX : "po" + badX);
+    else if (!r.rooms.length) go("secrooms");
+    else go("secgoal", "goalx");
+    return; }
   S.err = ""; S.busy = true; render();
   ls.set("pm_fio", fio); ls.set("pm_org", org); S.edit = false;
-  const data = { b: bcode, fio, org, rooms: r.rooms.slice(), goal: r.goal, ts: new Date().toISOString(), website: ($("website") || {}).value || "" };
-  const res = await sendOrQueue("visit", data);
+  const ts = new Date().toISOString(), goal = r.goal === "Другое" ? "Другое: " + r.goalx.trim() : r.goal, web = ($("website") || {}).value || "";
+  const people = [{ fio, org }].concat(r.extra.map(p => ({ fio: p.fio.trim(), org: p.org.trim() })));
+  let offline = false;
+  for (const p of people) {
+    const res = await sendOrQueue("visit", { b: bcode, fio: p.fio, org: p.org, rooms: r.rooms.slice(), goal, ts, website: web });
+    if (res.error) { S.busy = false; S.err = res.error; render(); return; }
+    if (res.offline) offline = true;
+  }
   S.busy = false;
-  if (res.error) { S.err = res.error; render(); return; }
-  S.last = { ts: data.ts, rooms: data.rooms, offline: !!res.offline };
+  S.last = { ts, rooms: r.rooms.slice(), offline, n: people.length };
   S.scr = "roomDone"; render(); scrollTo(0, 0);
 }
 
