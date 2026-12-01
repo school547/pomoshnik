@@ -101,6 +101,7 @@ textarea.in{min-height:90px;resize:vertical}
 {
 const A = window.APP;
 const $ = id => document.getElementById(id);
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)));
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
              set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
@@ -284,7 +285,7 @@ async function sendTicket() {
   ls.set("pm_fio", t.fio.trim()); ls.set("pm_ct", t.ct.trim()); ls.set("pm_who", t.who === "Другое" ? "" : t.who);
   const food = t.cat === "Питание";
   const data = { b: bcode, urgent: t.urgent, cat: t.cat, text: t.text, floor: food ? "" : t.floor, place: food ? "" : t.place,
-    who: t.who === "Другое" ? "Другое: " + t.whox.trim() : t.who, fio: t.fio, contact: t.ct, photo: food ? "" : t.photo, ts: new Date().toISOString(), website: ($("website") || {}).value || "" };
+    who: t.who === "Другое" ? "Другое: " + t.whox.trim() : t.who, fio: t.fio, contact: t.ct, photo: food ? "" : t.photo, cid: uid(), ts: new Date().toISOString(), website: ($("website") || {}).value || "" };
   const res = await sendOrQueue("ticket", data);
   S.busy = false;
   if (res.error) { S.err = res.error; render(); return; }
@@ -311,7 +312,7 @@ async function sendRoom() {
   const people = [{ fio, org }].concat(r.extra.map(p => ({ fio: p.fio.trim(), org: p.org.trim() })));
   let offline = false;
   for (const p of people) {
-    const res = await sendOrQueue("visit", { b: bcode, fio: p.fio, org: p.org, rooms: r.rooms.slice(), goal, ts, website: web });
+    const res = await sendOrQueue("visit", { b: bcode, fio: p.fio, org: p.org, rooms: r.rooms.slice(), goal, ts, cid: uid(), website: web });
     if (res.error) { S.busy = false; S.err = res.error; render(); return; }
     if (res.offline) offline = true;
   }
