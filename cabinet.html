@@ -24,6 +24,7 @@ h1,h2,h3{font-family:Oswald,Impact,sans-serif;font-weight:600;text-transform:upp
 .top h1{font-size:22px}
 .top small{display:block;color:#C9CBD1;font-size:13px}
 .top .sp{flex:1;text-align:center;min-width:0}
+@media(max-width:560px){.top .in{flex-wrap:nowrap;gap:8px}.top .in>div{min-width:0;flex:1}.top small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top .sp{display:none}.top button{padding:0 10px}.crownb{margin-right:0}.devb{width:40px;justify-content:center;padding:0 !important;margin:0 !important}}
 .motto{font-family:Oswald,sans-serif;font-weight:400;letter-spacing:.06em;text-transform:uppercase;font-size:14px;color:#9EA3AF}
 .motto::before,.motto::after{content:"·";color:var(--or);margin:0 .6em}
 @media(max-width:900px){.motto{display:none}}
@@ -156,9 +157,36 @@ tr.dh td{background:#F7F5F1;font-family:Oswald,sans-serif;font-weight:600;text-t
 .shm svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;border-radius:12px;padding:12px 18px;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:min(92vw,520px);text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-.devb{display:inline-flex;align-items:center;gap:6px;margin-left:10px;border:1px solid #4A5163 !important;background:none;color:#C9CBD1 !important;border-radius:9px !important;padding:0 10px !important;min-height:32px !important;font-size:13px !important;font-weight:600;cursor:pointer}
+.devb{display:inline-flex;align-items:center;gap:6px;margin:0 10px 0 0;border:1px solid #4A5163 !important;background:none;color:#C9CBD1 !important;border-radius:9px !important;padding:0 10px !important;min-height:32px !important;font-size:13px !important;font-weight:600;cursor:pointer}
 .devb:hover{color:#fff !important;border-color:#7A8194 !important}
 .devb svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round}
+.crownb{position:relative;border:0 !important;background:none !important;width:40px;min-height:40px !important;padding:0 !important;margin-right:6px;cursor:pointer;display:grid;place-items:center}
+.crownb svg{width:24px;height:24px;fill:#C9A227;stroke:#8C6B0E;stroke-width:1.2;stroke-linejoin:round}
+.crownb.glow svg{animation:crown 1.8s ease-in-out infinite}
+.crownb i{position:absolute;top:2px;right:0;background:var(--or);color:var(--ink);font-style:normal;font-weight:800;font-size:11px;min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center}
+@keyframes crown{0%,100%{filter:drop-shadow(0 0 2px rgba(255,205,60,.5))}50%{filter:drop-shadow(0 0 9px rgba(255,210,70,1)) drop-shadow(0 0 3px #fff3b0)}}
+.anns{position:fixed;top:82px;right:18px;z-index:55;display:grid;gap:10px;width:min(370px,calc(100vw - 24px))}
+.ann{position:relative;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#F7D774,#C9A227 45%,#F2C94C) border-box;border:2px solid transparent;border-radius:16px;padding:12px 14px;box-shadow:0 12px 32px rgba(40,46,60,.18),0 0 0 4px rgba(247,215,116,.18);animation:annin .35s ease}
+.ann.in{box-shadow:none;animation:none;margin-bottom:10px}
+@keyframes annin{from{opacity:0;transform:translateX(30px)}}
+.annh{display:flex;gap:10px;align-items:center}
+.annh>div{flex:1;min-width:0}.annh b{display:block;font-size:14.5px}.annh small{display:block;color:var(--mut);font-size:12.5px}
+.annc{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#FFF4C2,#F2C94C 70%);animation:crownbg 2.2s ease-in-out infinite}
+.annc svg{width:22px;height:22px;fill:#B8860B;stroke:#7A5A06;stroke-width:1.1;stroke-linejoin:round}
+.annc.sm{width:30px;height:30px;display:inline-grid;vertical-align:middle;margin-right:4px}.annc.sm svg{width:17px;height:17px}
+@keyframes crownbg{0%,100%{box-shadow:0 0 0 0 rgba(242,201,76,.0)}50%{box-shadow:0 0 14px 3px rgba(242,201,76,.75)}}
+.annx{border:0;background:#F3F1ED;border-radius:9px;width:32px;height:32px;cursor:pointer;font-size:15px;flex:none}
+.annx.t{width:auto;padding:0 10px;color:var(--red);font-weight:700;font-size:13px}
+.annt{margin-top:8px;font-size:15px;line-height:1.45;white-space:normal}
+.annmore{border:0;background:#282E3C;color:#fff;border-radius:10px;padding:8px;font:inherit;font-weight:700;cursor:pointer}
+.annttl{display:flex;align-items:center;gap:8px}.annttl svg{width:24px;height:24px;fill:#C9A227;stroke:#8C6B0E;stroke-width:1.2}
+.annopen{display:inline-flex;align-items:center;gap:8px;border:1px dashed #D9D5CD;background:none;border-radius:12px;padding:6px 14px 6px 6px;margin-bottom:16px;font:inherit;font-size:14px;font-weight:600;color:#62656D;cursor:pointer}
+.annopen:hover{border-color:#C9A227;color:var(--ink)}
+.annopen .annc{animation:none;opacity:.85}
+.annopen small{color:#9A9890;font-weight:500}
+.annbox{margin-bottom:18px;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#F7D774,#C9A227 45%,#F2C94C) border-box;border:2px solid transparent}
+.annbox h3{display:flex;align-items:center}
+@media(max-width:560px){.anns{top:auto;bottom:12px;right:12px}.devb{margin-left:0}}
 .devs{display:grid;gap:8px;margin-bottom:10px}
 .tmw.pk section+section{border-top:1px solid #EEEBE5;padding-top:14px}
 .tmw.pk .sl{margin:0 0 8px}
@@ -588,6 +616,43 @@ function tkHtml(t) { const w = tkWhere(t), red = t.urgent ? "color:#C0392B;" : "
     + `👤 ${esc([t.who, t.fio, t.contact].filter(Boolean).join(", ") || "автор не представился")}<br>🕒 ${tkWhen(t)}</div>`; }
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeTk(); });
 
+/* ---------- сообщения главного админа всем (👑) ---------- */
+const CROWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5l4.5 4 4.5-7 4.5 7 4.5-4-2 10.5H5z"/><path d="M5 21h14"/></svg>';
+const annKey = () => "pm_ann_" + (S.me ? S.me.email : "");
+const annGone = () => ls.get(annKey(), []);
+const annList = () => (S.d && S.d.ann ? S.d.ann.slice().reverse() : []);
+const annNew = () => annList().filter(a => !annGone().includes(a.id));
+function annBtn() {
+  const L = annList(); if (!L.length) return "";
+  const n = annNew().length;
+  return `<button class="crownb${n ? " glow" : ""}" data-a="annall" title="Сообщения от главного админа">${CROWN}${n ? `<i>${n}</i>` : ""}</button>`;
+}
+function annCard(a, inList) {
+  return `<div class="ann${inList ? " in" : ""}"><div class="annh"><span class="annc">${CROWN}</span><div><b>Главный админ</b><small>${a.by && a.by !== "Главный админ" ? esc(a.by) + " · " : ""}${dfull(a.ts)}, ${hm(a.ts)}</small></div>
+    ${inList ? (S.me.super ? `<button class="annx t" data-a="anndel" data-v="${esc(a.id)}">Удалить</button>` : "") : `<button class="annx" data-a="annhide" data-v="${esc(a.id)}" aria-label="Закрыть">✕</button>`}</div>
+    <div class="annt">${esc(a.text).replace(/\n/g, "<br>")}</div></div>`;
+}
+function annToasts() {
+  const max = matchMedia("(max-width:560px)").matches ? 1 : 3, N = annNew(), L = N.slice(0, max); if (!L.length) return "";
+  return `<div class="anns">${L.map(a => annCard(a)).join("")}${N.length > max ? `<button class="annmore" data-a="annall">Ещё сообщений: ${N.length - max}</button>` : ""}</div>`;
+}
+function annModal() {
+  closeTk();
+  const el = document.createElement("div"); el.className = "tmod"; el.id = "tmod";
+  const L = annList();
+  el.innerHTML = `<div class="tmw" role="dialog" aria-modal="true"><div class="tmh"><div style="flex:1"><h2 class="annttl">${CROWN} Сообщения главного админа</h2></div><button class="tmx" data-a="tkclose" aria-label="Закрыть">✕</button></div>
+   <div class="tmb">${L.length ? L.map(a => annCard(a, true)).join("") : '<p class="note">Сообщений пока нет.</p>'}</div></div>`;
+  document.body.appendChild(el); document.body.style.overflow = "hidden";
+  ls.set(annKey(), [...new Set([...annGone(), ...L.map(a => a.id)])]); render();
+}
+function annCompose() {
+  if (!S.annOpen) return `<button class="annopen" data-a="annopen"><span class="annc sm">${CROWN}</span>Написать сообщение всем сотрудникам${annList().length ? `<small>· отправлено: ${annList().length}</small>` : ""}</button>`;
+  return `<div class="box annbox"><div class="bxh"><h3><span class="annc sm">${CROWN}</span> Сообщение всем сотрудникам</h3><button class="annx" data-a="annopen" aria-label="Свернуть">✕</button></div>
+   <p class="note" style="margin:0 0 8px">Появится сбоку у всех, у кого есть вход в кабинет. Каждый может закрыть его у себя; перечитать — по короне в шапке.</p>
+   <textarea class="inp" id="anntext" rows="3" maxlength="1000" placeholder="Например: в пятницу отключат воду в «Логике» с 10 до 14"></textarea>
+   <div class="row2" style="margin-top:10px"><button class="btn o" data-a="annsend" style="flex:none">Отправить всем</button><span class="note" style="align-self:center">${annList().length ? "Отправлено сообщений: " + annList().length + " · все видны по короне в шапке" : ""}</span></div></div>`;
+}
+
 /* ---------- мои входы (устройства) ---------- */
 function uaName(ua) {
   ua = ua || ""; if (!ua) return { n: "Неизвестное устройство", m: false };
@@ -770,7 +835,7 @@ function vAdmin() {
   const n = S.scat ? d.staff.filter(p => p.cats.includes(S.scat)).length : 0;
   const listBox = (key, title, ph, note) => `<div class="box"><h3>${title}</h3><div class="chips">${d[key].map(x => `<span class="tag">${esc(x)} <button class="rm" data-a="ldel" data-k="${key}" data-v="${esc(x)}" aria-label="Убрать">×</button></span>`).join("") || '<span class="note">Пока пусто</span>'}</div>
   <form class="add" data-f="${key}"><input placeholder="${ph}" aria-label="${ph}" maxlength="120"><button>Добавить</button></form>${note ? `<p class="note">${note}</p>` : ""}</div>`;
-  return `<div class="adm"><div class="box stbox"><div class="bxh"><h3>Сотрудники</h3><button class="addst" data-a="edopen" data-v="">＋ Добавить</button></div>
+  return `${S.me.super ? annCompose() : ""}<div class="adm"><div class="box stbox"><div class="bxh"><h3>Сотрудники</h3><button class="addst" data-a="edopen" data-v="">＋ Добавить</button></div>
   <label class="sf">Кто отвечает за<select id="scat"><option value="">все категории</option>${d.cats.map(c => `<option${S.scat === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
   ${S.scat ? `<p class="note" style="margin:4px 0 6px">${n ? `За «${esc(S.scat)}» отвечают: ${n}` : `За «${esc(S.scat)}» пока никто не отвечает — письма уйдут админам.`}</p>` : ""}
   <div class="slist">${st.map(p => `<button class="srow" data-a="edopen" data-v="${esc(p.email)}"><span class="sn"><b>${esc(p.name)}</b>${p.admin ? ' <span class="tag c">админ</span>' : ""}<small>${esc(p.email)}</small></span><span class="sic">${p.cats.map(c => `<i title="${esc(c)}" class="${S.scat === c ? "on" : ""}">${icon(c)}</i>`).join("") || "<em>нет категорий</em>"}</span></button>`).join("")}</div>
@@ -881,10 +946,10 @@ function render() {
   const tabs = [["t", "Заявки", U ? `<span class="cnt">${U}</span>` : ""]].concat(me.admin ? [["j", "Журнал", P ? `<span class="cnt g">${P}</span>` : ""], ["a", "Админка", ""]] : []);
   if (!tabs.some(t => t[0] === S.tab)) S.tab = "t";
   const y = scrollY;
-  root.innerHTML = `<header class="top"><div class="in"><img src="logo-dark.png" alt=""><div><h1>Кабинет</h1><small>${esc(me.name)} · ${me.admin ? "админ" : "ответственный"}</small></div><button class="devb" data-a="devs" title="Личный кабинет: данные, пароль, входы"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>Личный кабинет</span></button><span class="sp"><span class="motto">Незаметная работа, без которой не начнётся ни один урок</span></span><button data-a="logout">Выйти</button></div></header>
+  root.innerHTML = `<header class="top"><div class="in"><img src="logo-dark.png" alt=""><div><h1>Кабинет</h1><small>${esc(me.name)} · ${me.admin ? "админ" : "ответственный"}</small></div><span class="sp"><span class="motto">Незаметная работа, без которой не начнётся ни один урок</span></span>${annBtn()}<button class="devb" data-a="devs" title="Личный кабинет: данные, пароль, входы"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>Личный кабинет</span></button><button data-a="logout">Выйти</button></div></header>
   <main><nav class="tabs">${tabs.map(t => `<button data-a="tab" data-v="${t[0]}" class="${S.tab === t[0] ? "on" : ""}">${t[1]}${t[2]}</button>`).join("")}</nav>
   ${S.lerr ? `<div class="err" style="margin-bottom:12px">${esc(S.lerr)}</div>` : ""}
-  ${{ t: vTickets, j: vJournal, a: vAdmin }[S.tab]()}</main>${S.edit ? vEdit() : ""}${S.exp ? vExport() : ""}`;
+  ${{ t: vTickets, j: vJournal, a: vAdmin }[S.tab]()}</main>${S.edit ? vEdit() : ""}${S.exp ? vExport() : ""}${annToasts()}`;
   scrollTo(0, y);
   updBadge();
 }
@@ -909,6 +974,12 @@ document.addEventListener("click", async e => {
   else if (a === "jpend") { S.jf = ""; render(); const p = $("pend"); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" }); }
   else if (a === "tgo") { S.tf = ""; render(); const c = document.querySelector('.tk[data-id="' + v + '"]'); if (c) { c.scrollIntoView({ behavior: "smooth", block: "center" }); c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 1600); } }
   else if (a === "tkclose") closeTk();
+  else if (a === "annhide") { ls.set(annKey(), [...annGone(), v]); render(); }
+  else if (a === "annall") annModal();
+  else if (a === "annopen") { S.annOpen = !S.annOpen; render(); if (S.annOpen && $("anntext")) $("anntext").focus(); }
+  else if (a === "annsend") { const t = $("anntext").value.trim(); if (!t) { $("anntext").classList.add("bad"); $("anntext").focus(); return; } el.disabled = true;
+    try { const r = await api("ann", { text: t }); S.d.ann = r.ann; ls.set(annKey(), [...annGone(), ...r.ann.map(x => x.id)]); S.annOpen = false; toast("Сообщение отправлено всем"); render(); } catch (er) { toast(er.message); el.disabled = false; } }
+  else if (a === "anndel") { el.disabled = true; try { const r = await api("ann", { del: v }); S.d.ann = r.ann; closeTk(); annModal(); } catch (er) { toast(er.message); } }
   else if (a === "tsx") { const x = document.querySelector("#tmod .tst .tsx"); if (x) { x.hidden = !x.hidden; if (!x.hidden) $("tsexec").focus(); } }
   else if (a === "tset") {
     const st = el.dataset.st, ex = $("tsexec") ? $("tsexec").value.trim() : "", note = $("tsnote") ? $("tsnote").value.trim() : "";
