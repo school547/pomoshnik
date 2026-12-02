@@ -23,7 +23,10 @@ h1,h2,h3{font-family:Oswald,Impact,sans-serif;font-weight:600;text-transform:upp
 .top img{width:40px}
 .top h1{font-size:22px}
 .top small{display:block;color:#C9CBD1;font-size:13px}
-.top .sp{flex:1}
+.top .sp{flex:1;text-align:center;min-width:0}
+.motto{font-family:Oswald,sans-serif;font-weight:400;letter-spacing:.06em;text-transform:uppercase;font-size:14px;color:#9EA3AF}
+.motto::before,.motto::after{content:"·";color:var(--or);margin:0 .6em}
+@media(max-width:900px){.motto{display:none}}
 .top button{border:1px solid #5A6172;background:none;color:#fff;border-radius:10px;padding:0 14px;min-height:40px;font-weight:600;font-size:14px}
 main{max-width:1500px;margin:0 auto;padding:16px max(4vw,16px) 48px}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--ln);overflow-x:auto;margin-bottom:16px}
@@ -136,6 +139,19 @@ tr.dh td{background:#F7F5F1;font-family:Oswald,sans-serif;font-weight:600;text-t
 .tmph img{width:100%;max-height:420px;object-fit:contain;background:#F1EFEB;border-radius:12px;display:block}
 .tma{display:flex;gap:8px;flex-wrap:wrap}
 .tma a,.tma button{border:1px solid var(--ln);background:#fff;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;font-size:14px;color:var(--ink);text-decoration:none;cursor:pointer}
+.stbox{display:flex;flex-direction:column}
+.legwrap{margin-top:auto;margin-bottom:-2px;padding-top:12px;border-top:1px dashed var(--ln);opacity:.85}
+.legwrap .legend{margin-top:6px}
+.tma .red{color:var(--red);border-color:#EBC0BA}
+.tmw.vis .tmtx{font-weight:600}
+.tmw.vis.pend{border-top:8px solid var(--or)}.tmw.vis.pend .tmh .dot::before{background:var(--or)}
+.tmw.vis.off .tmtx{text-decoration:line-through;color:#8D8A83}
+.tmw .tag{font-size:12px;margin-left:4px}
+.vhist{display:grid;gap:6px;margin-top:6px}
+.vhist button{display:flex;gap:10px;align-items:center;border:1px solid var(--ln);background:#FAF9F7;border-radius:10px;padding:6px 10px 6px 6px;font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.vhist button>span:not(.bb){flex:1}.vhist small{color:var(--mut);white-space:nowrap}
+.vhist button:hover{background:#F1EFEB}
+tr.vr,.rv{cursor:pointer}tr.vr:hover td{background:#FAF8F4}.rv:hover{border-color:#DDBF86}
 .tma .pri{background:var(--ink);color:#fff;border-color:var(--ink)}
 @media(max-width:560px){.tmg{grid-template-columns:1fr;gap:2px}.tmg dd{margin-bottom:8px}.tmod{place-items:end center;padding:0}.tmw{border-radius:20px 20px 0 0;max-height:92vh}}
 .adr b{font-weight:800}
@@ -348,6 +364,42 @@ function closeTk() { const m = $("tmod"); if (m) m.remove(); document.body.style
 function tkText(t) { const b = bInfo(t.b); return [`Заявка № ${t.num}${t.urgent ? " · СРОЧНО" : ""} · ${t.cat}`, `${b.n}, ${b.a}`, [t.floor ? "этаж " + t.floor : "", t.place].filter(Boolean).join(", "), t.text, [t.who, t.fio, t.contact].filter(Boolean).join(", "), day(t.ts) + " " + hm(t.ts)].filter(Boolean).join("\n"); }
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeTk(); });
 
+/* ---------- окно отметки входа ---------- */
+function vModal(id) {
+  const V = S.d.visits, v = V.find(x => x.id === id); if (!v) return;
+  closeTk();
+  const b = bInfo(v.b), muted = x => `<span style="color:var(--mut);font-weight:500">${x}</span>`;
+  const full = new Date(v.ts).toLocaleString("ru-RU", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: TZ });
+  const trusted = (S.d.trusted || []).some(x => norm(x) === norm(v.org));
+  const along = V.filter(x => x.id !== v.id && norm(x.fio) !== norm(v.fio) && x.b === v.b && Math.abs(new Date(x.ts) - new Date(v.ts)) < 120000);
+  const hist = V.filter(x => x.id !== v.id && norm(x.fio) === norm(v.fio) && x.st !== "p").slice(0, 5);
+  const allN = V.filter(x => x.id !== v.id && norm(x.fio) === norm(v.fio) && x.st === "j").length;
+  const stl = { j: ["В журнале", ""], p: ["На проверке", " pend"], x: ["Не учитывается", " off"] }[v.st] || ["", ""];
+  const row = (k, x) => x ? `<dt>${k}</dt><dd>${x}</dd>` : "";
+  const acts = v.st === "p"
+    ? `<button class="pri" data-a="vset" data-v="${esc(v.id)}" data-st="j" data-trust="1">Внести и доверять</button><button data-a="vset" data-v="${esc(v.id)}" data-st="j">Только эту запись</button><button class="red" data-a="vset" data-v="${esc(v.id)}" data-st="del">Удалить</button>`
+    : `<button data-a="vset" data-v="${esc(v.id)}" data-st="${v.st === "x" ? "j" : "x"}">${v.st === "x" ? "Вернуть в журнал" : "Не учитывать"}</button>`;
+  const el = document.createElement("div"); el.className = "tmod"; el.id = "tmod";
+  el.innerHTML = `<div class="tmw vis${stl[1]}" role="dialog" aria-modal="true">
+   <div class="tmh"><div style="flex:1"><span class="dot">${stl[0]}</span><h2>${esc(v.fio)}</h2></div><button class="tmx" data-a="tkclose" aria-label="Закрыть">✕</button></div>
+   <div class="tmb">
+    <div class="adr" style="--c:${b.color}">${bb(v.b)}<span><b>${esc(b.n)}</b> · ${esc(b.a)}</span></div>
+    <div class="tmtx">${esc(v.rooms.join(", "))} · ${esc(v.goal)}</div>
+    <dl class="tmg">
+     ${row("Когда", esc(full) + " " + muted("· " + ago(v.ts)))}
+     ${row("ФИО", esc(v.fio) + " " + nameTag(v.fio))}
+     ${row("Организация", esc(v.org) + " " + (trusted ? '<span class="tag ok">✓ доверенная</span>' : '<span class="tag q">не из списка</span>'))}
+     ${row("Помещения", esc(v.rooms.join(", ")))}
+     ${row("Цель", esc(v.goal))}
+     ${row("Заходили вместе", along.length ? along.map(x => esc(x.fio) + " " + muted("(" + esc(x.org) + ")")).join("<br>") : muted("один"))}
+     ${row("Раньше заходил(а)", allN ? allN + " " + (allN % 10 === 1 && allN % 100 !== 11 ? "раз" : allN % 10 >= 2 && allN % 10 <= 4 && (allN % 100 < 10 || allN % 100 >= 20) ? "раза" : "раз") : muted("впервые"))}
+    </dl>
+    ${hist.length ? `<div><div class="sl">Последние входы этого человека</div><div class="vhist">${hist.map(x => `<button data-a="vopen" data-v="${esc(x.id)}">${bb(x.b)}<span>${esc(x.rooms.join(", "))} · ${esc(x.goal)}</span><small>${day(x.ts)} ${hm(x.ts)}</small></button>`).join("")}</div></div>` : ""}
+    <div class="tma">${acts}<button data-a="tkclose">Закрыть</button></div>
+   </div></div>`;
+  document.body.appendChild(el); document.body.style.overflow = "hidden";
+}
+
 /* ---------- быстрый отбор по клику в сводке ---------- */
 const WK = () => Date.now() - 7 * 864e5;
 function fdef(v) {
@@ -409,9 +461,9 @@ function vTickets() {
 const nameTag = n => (S.d.names || []).some(x => norm(x) === norm(n)) ? '<span class="tag ok">✓ знакомый</span>' : '<span class="tag q">? новое имя</span>';
 function vJournal() {
   const fd = fdef(S.jf), P = S.d.visits.filter(v => v.st === "p"), J = S.d.visits.filter(v => v.st !== "p" && (!fd || fd.f(v)));
-  const row = v => { const b = bInfo(v.b); return `<tr class="${v.st === "x" ? "ex" : ""}"><td data-l="Здание"><span class="bpill" style="--c:${b.color}">${bb(v.b)}<span><b>${esc(b.n)}</b><br>${esc(b.a)}</span></span></td><td class="tm" data-l="Время">${hm(v.ts)} ${day(v.ts)}</td><td data-l="ФИО"><span>${esc(v.fio)} ${nameTag(v.fio)}</span></td><td data-l="Организация">${esc(v.org)}</td><td data-l="Куда"><span>${esc(v.rooms.join(", "))}<br><span class="note">${esc(v.goal)}</span></span></td><td data-l=""><button class="lnk" data-a="vset" data-v="${v.id}" data-st="${v.st === "x" ? "j" : "x"}">${v.st === "x" ? "Вернуть" : "Не учитывать"}</button></td></tr>`; };
+  const row = v => { const b = bInfo(v.b); return `<tr class="vr${v.st === "x" ? " ex" : ""}" data-vid="${esc(v.id)}"><td data-l="Здание"><span class="bpill" style="--c:${b.color}">${bb(v.b)}<span><b>${esc(b.n)}</b><br>${esc(b.a)}</span></span></td><td class="tm" data-l="Время">${hm(v.ts)} ${day(v.ts)}</td><td data-l="ФИО"><span>${esc(v.fio)} ${nameTag(v.fio)}</span></td><td data-l="Организация">${esc(v.org)}</td><td data-l="Куда"><span>${esc(v.rooms.join(", "))}<br><span class="note">${esc(v.goal)}</span></span></td><td data-l=""><button class="lnk" data-a="vset" data-v="${v.id}" data-st="${v.st === "x" ? "j" : "x"}">${v.st === "x" ? "Вернуть" : "Не учитывать"}</button></td></tr>`; };
   return `<div class="tgrid"><div class="tw">${fchip("jf", J.length)}${P.length && !fd ? `<div class="rev" id="pend"><h3>На проверке · ${P.length}</h3><p>Организация не из списка доверенных. В журнал и статистику не попадает, пока вы не решите.</p>
-  ${P.map(v => `<div class="rv"><div><b>${esc(v.fio)}</b> ${nameTag(v.fio)} · «${esc(v.org)}»</div><div class="note" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${bb(v.b)} ${esc(bInfo(v.b).n)} · ${esc(v.rooms.join(", "))} · ${esc(v.goal)} · ${hm(v.ts)} ${day(v.ts)}</div>
+  ${P.map(v => `<div class="rv" data-vid="${esc(v.id)}"><div><b>${esc(v.fio)}</b> ${nameTag(v.fio)} · «${esc(v.org)}»</div><div class="note" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${bb(v.b)} ${esc(bInfo(v.b).n)} · ${esc(v.rooms.join(", "))} · ${esc(v.goal)} · ${hm(v.ts)} ${day(v.ts)}</div>
   <div class="acts"><button class="pri" data-a="vset" data-v="${v.id}" data-st="j" data-trust="1">Внести и доверять</button><button data-a="vset" data-v="${v.id}" data-st="j">Только эту запись</button><button class="txt" data-a="vset" data-v="${v.id}" data-st="del">Удалить</button></div></div>`).join("")}</div>` : ""}
   <div class="bar"><p class="note">В журнале: ${J.filter(v => v.st !== "x").length}${J.some(v => v.st === "x") ? " · не учитываются: " + J.filter(v => v.st === "x").length : ""}</p><button class="xl" data-a="exp" data-v="j">Выгрузить в Excel</button></div>
   ${J.length ? `<div class="card scroll"><table class="stack"><thead><tr><th>Здание</th><th>Время</th><th>ФИО</th><th>Организация</th><th>Куда</th><th></th></tr></thead><tbody>${byDay(J, { head: h => `<tr class="dh"><td colspan="6">${esc(h)}</td></tr>`, item: row })}</tbody></table></div>` : `<div class="empty">Отметок пока нет.</div>`}
@@ -424,12 +476,11 @@ function vAdmin() {
   const n = S.scat ? d.staff.filter(p => p.cats.includes(S.scat)).length : 0;
   const listBox = (key, title, ph, note) => `<div class="box"><h3>${title}</h3><div class="chips">${d[key].map(x => `<span class="tag">${esc(x)} <button class="rm" data-a="ldel" data-k="${key}" data-v="${esc(x)}" aria-label="Убрать">×</button></span>`).join("") || '<span class="note">Пока пусто</span>'}</div>
   <form class="add" data-f="${key}"><input placeholder="${ph}" aria-label="${ph}" maxlength="120"><button>Добавить</button></form>${note ? `<p class="note">${note}</p>` : ""}</div>`;
-  return `<div class="adm"><div class="box"><div class="bxh"><h3>Сотрудники</h3><button class="addst" data-a="edopen" data-v="">＋ Добавить</button></div>
+  return `<div class="adm"><div class="box stbox"><div class="bxh"><h3>Сотрудники</h3><button class="addst" data-a="edopen" data-v="">＋ Добавить</button></div>
   <label class="sf">Кто отвечает за<select id="scat"><option value="">все категории</option>${d.cats.map(c => `<option${S.scat === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
   ${S.scat ? `<p class="note" style="margin:4px 0 6px">${n ? `За «${esc(S.scat)}» отвечают: ${n}` : `За «${esc(S.scat)}» пока никто не отвечает — письма уйдут админам.`}</p>` : ""}
   <div class="slist">${st.map(p => `<button class="srow" data-a="edopen" data-v="${esc(p.email)}"><span class="sn"><b>${esc(p.name)}</b>${p.admin ? ' <span class="tag c">админ</span>' : ""}<small>${esc(p.email)}</small></span><span class="sic">${p.cats.map(c => `<i title="${esc(c)}" class="${S.scat === c ? "on" : ""}">${icon(c)}</i>`).join("") || "<em>нет категорий</em>"}</span></button>`).join("")}</div>
-  <div class="legend">${d.cats.map(c => `<span><i>${icon(c)}</i>${esc(c)}</span>`).join("")}</div>
-  <p class="note">Нажмите на сотрудника, чтобы изменить ФИО, почту, категории, пароль или права админа.</p></div>
+  <div class="legwrap" style="margin-top:auto"><p class="note" style="margin:0 0 12px">Нажмите на сотрудника, чтобы изменить ФИО, почту, категории, пароль или права админа.</p><div class="sl">Что значат значки</div><div class="legend">${d.cats.map(c => `<span><i>${icon(c)}</i>${esc(c)}</span>`).join("")}</div></div></div>
   <div style="display:grid;gap:18px;align-content:start">
   ${listBox("cats", "Категории поломок", "Новая категория", "Появятся в форме заявки сразу.")}
   ${listBox("trusted", "Доверенные организации", "Новая организация", "Сравнение без учёта регистра и пробелов: «кто», «KTO», «К Т О» — одно и то же.")}
@@ -533,7 +584,7 @@ function render() {
   const tabs = [["t", "Заявки", U ? `<span class="cnt">${U}</span>` : ""]].concat(me.admin ? [["j", "Журнал", P ? `<span class="cnt g">${P}</span>` : ""], ["a", "Админка", ""]] : []);
   if (!tabs.some(t => t[0] === S.tab)) S.tab = "t";
   const y = scrollY;
-  root.innerHTML = `<header class="top"><div class="in"><img src="logo-dark.png" alt=""><div><h1>Кабинет</h1><small>${esc(me.name)} · ${me.admin ? "админ" : "ответственный"}</small></div><span class="sp"></span><button data-a="logout">Выйти</button></div></header>
+  root.innerHTML = `<header class="top"><div class="in"><img src="logo-dark.png" alt=""><div><h1>Кабинет</h1><small>${esc(me.name)} · ${me.admin ? "админ" : "ответственный"}</small></div><span class="sp"><span class="motto">Незаметная работа, без которой не начнётся ни один урок</span></span><button data-a="logout">Выйти</button></div></header>
   <main><nav class="tabs">${tabs.map(t => `<button data-a="tab" data-v="${t[0]}" class="${S.tab === t[0] ? "on" : ""}">${t[1]}${t[2]}</button>`).join("")}</nav>
   ${S.lerr ? `<div class="err" style="margin-bottom:12px">${esc(S.lerr)}</div>` : ""}
   ${{ t: vTickets, j: vJournal, a: vAdmin }[S.tab]()}</main>${S.edit ? vEdit() : ""}${S.exp ? vExport() : ""}`;
@@ -547,6 +598,7 @@ async function act(fn) { try { await fn(); await load(true); } catch (e) { S.msg
 document.addEventListener("click", async e => {
   if (e.target.id === "tmod") return closeTk();
   { const c = e.target.closest(".tk"); if (c && !e.target.closest("a,button")) return tkModal(c.dataset.id); }
+  { const r = e.target.closest("[data-vid]"); if (r && !e.target.closest("a,button")) return vModal(r.dataset.vid); }
   if (e.target.id === "ov") { S.edit = null; S.exp = null; S.msg = ""; return render(); }
   const el = e.target.closest("[data-a]"); if (!el) return;
   const a = el.dataset.a, v = el.dataset.v;
@@ -559,9 +611,10 @@ document.addEventListener("click", async e => {
   else if (a === "jpend") { S.jf = ""; render(); const p = $("pend"); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" }); }
   else if (a === "tgo") { S.tf = ""; render(); const c = document.querySelector('.tk[data-id="' + v + '"]'); if (c) { c.scrollIntoView({ behavior: "smooth", block: "center" }); c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 1600); } }
   else if (a === "tkclose") closeTk();
+  else if (a === "vopen") vModal(v);
   else if (a === "tkcopy") { const t = S.d.tickets.find(x => x.id === v); try { await navigator.clipboard.writeText(tkText(t)); el.textContent = "Скопировано ✓"; } catch (_) { el.textContent = "Не получилось скопировать"; } }
   else if (a === "allseen") { S.d.tickets.forEach(t => S.seen.add(t.id)); saveSeen(); render(); updBadge(); }
-  else if (a === "vset") act(() => api("vset", { id: v, st: el.dataset.st, trust: !!el.dataset.trust }));
+  else if (a === "vset") { closeTk(); act(() => api("vset", { id: v, st: el.dataset.st, trust: !!el.dataset.trust })); }
   else if (a === "ldel") act(() => api("list_edit", { key: el.dataset.k, op: "del", value: v }));
   else if (a === "edopen") {
     const p = S.d.staff.find(x => x.email === v);
