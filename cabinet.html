@@ -383,7 +383,8 @@ async function copyText(x) { try { await navigator.clipboard.writeText(x); retur
 const SHARE = [
   { id: "max", name: "MAX", sub: "картинкой", ic: '<path d="M4 5h16v11H9l-5 4z"/>', color: "#6B4DF0",
     run: async (t, x) => {
-      if (touch()) { if (await shareImage(t, x)) return; location.href = "https://max.ru/:share?text=" + encodeURIComponent(x); return; }
+      if (await shareImage(t, x)) return;
+      if (touch()) { location.href = "https://max.ru/:share?text=" + encodeURIComponent(x); return; }
       const ok = await copyImage(t); window.open("https://web.max.ru/", "_blank", "noopener");
       toast(ok ? "Картинка заявки скопирована. В MAX выберите чат и вставьте (⌘V)." : "Не получилось скопировать картинку — нажмите «Скачать картинку»."); } },
   { id: "ymail", name: "Яндекс Почта", sub: "картинка во вложении", ic: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', color: "#E5432E",
