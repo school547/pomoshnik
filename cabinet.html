@@ -156,6 +156,53 @@ tr.dh td{background:#F7F5F1;font-family:Oswald,sans-serif;font-weight:600;text-t
 .shm svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;border-radius:12px;padding:12px 18px;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:min(92vw,520px);text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+.devb{display:inline-flex;align-items:center;gap:6px;margin-left:10px;border:1px solid #4A5163 !important;background:none;color:#C9CBD1 !important;border-radius:9px !important;padding:0 10px !important;min-height:32px !important;font-size:13px !important;font-weight:600;cursor:pointer}
+.devb:hover{color:#fff !important;border-color:#7A8194 !important}
+.devb svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round}
+.devs{display:grid;gap:8px;margin-bottom:10px}
+.tmw.pk section+section{border-top:1px solid #EEEBE5;padding-top:14px}
+.tmw.pk .sl{margin:0 0 8px}
+.tmw.pk .tmg{grid-template-columns:130px 1fr;align-items:center}
+.tmw.pk .inp{width:100%;box-sizing:border-box}
+.pk2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pkc{background:#F7F5F1;border-radius:14px;padding:14px !important;border-top:0 !important}
+.pkn{margin:8px 0 0}
+@media(max-width:560px){.pk2{grid-template-columns:1fr}}
+.dev{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;border:1px solid var(--ln);border-radius:14px;padding:10px 12px}
+.dev.cur{background:#F2F6EF;border-color:#CFE0C7}
+.dev i{width:44px;height:44px;border-radius:12px;background:#F1EFEB;display:grid;place-items:center}
+.dev.cur i{background:#DDEBD6}
+.dev i svg{width:24px;height:24px;stroke:var(--ink);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dev small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.dev button{border:1px solid #EBC0BA;background:#fff;color:var(--red);border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}
+@media(max-width:560px){.devb span{display:none}.dev{grid-template-columns:40px 1fr}.dev button{grid-column:1/-1}}
+.stl{font-size:13.5px;font-weight:700;margin-top:8px;padding:6px 10px;border-radius:9px;display:inline-block}
+.stl.s-new{background:#FBEBDD;color:#9A5A21}.stl.s-work{background:#E6EEF8;color:#1F5FA8}.stl.s-done{background:#E5F1E1;color:#2F6B3A}
+.stl.late{background:#EEE6F8;color:#5B2E91}
+.tk.done{opacity:.72}.tk.done:hover{opacity:1}
+.tk.lt{outline:2px dashed #A98BD6;outline-offset:-2px}
+.obox{background:#fff;border:1px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:14px;display:grid;gap:10px}
+.obox.ok{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#F2F8EF;border-color:#CFE0C7;color:#2F6B3A}
+.obig{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.onum{border:0;background:#282E3C;color:#fff;border-radius:12px;padding:8px 14px;display:flex;align-items:baseline;gap:8px;cursor:pointer;font:inherit}
+.onum b{font-family:Oswald,sans-serif;font-size:30px;line-height:1}.onum span{font-size:14px;font-weight:600;color:#D7D9DE}
+.onum.on{box-shadow:0 0 0 3px var(--or)}
+.ochips{display:flex;gap:6px;flex-wrap:wrap}
+.och{border:1px solid var(--ln);background:#FAF9F7;border-radius:999px;padding:7px 12px;font:inherit;font-size:13.5px;font-weight:700;color:var(--ink);cursor:pointer}
+.och:hover{background:#F1EEE9}.och.on{border-color:var(--or);box-shadow:0 0 0 2px var(--or) inset}
+.och.late{background:#EEE6F8;border-color:#D6C6EE;color:#5B2E91}
+.oold{border:0;background:#F7F5F1;border-radius:10px;padding:9px 12px;text-align:left;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.oold.late{background:#EEE6F8;color:#45206F}.oold:hover{filter:brightness(.97)}
+.tst{border-radius:14px;padding:12px 14px;display:grid;gap:8px}
+.tst p{margin:0;font-size:14px;color:#4A4D55}
+.tst.new{background:#FBEBDD}.tst.work{background:#E6EEF8}.tst.done{background:#E5F1E1}.tst.late{box-shadow:inset 0 0 0 2px #B69BE0}
+.tsh{font-weight:800;font-size:16px}.tst.new .tsh{color:#9A5A21}.tst.work .tsh{color:#1F5FA8}.tst.done .tsh{color:#2F6B3A}
+.tsx{display:flex;gap:8px}.tsx[hidden]{display:none}.tsx .inp{flex:1;background:#fff}.tsx .btn{flex:none;min-height:46px}
+.tst textarea{background:#fff;resize:vertical}
+.inp.bad{border-color:var(--red);box-shadow:0 0 0 2px #F5C6BF}
+.tnote{background:#fff;border-radius:10px;padding:9px 12px;font-size:14.5px;white-space:pre-wrap}
+.tma .pri.ok,.tma .ok{background:#2F7D45;border-color:#2F7D45;color:#fff}
+@media(max-width:560px){.tsx{flex-direction:column}.obox.ok{flex-direction:column;align-items:flex-start}}
 .tma .red{color:var(--red);border-color:#EBC0BA}
 .tmw.vis .tmtx{font-weight:600}
 .tmw.vis.pend{border-top:8px solid var(--or)}.tmw.vis.pend .tmh .dot::before{background:var(--or)}
@@ -336,12 +383,57 @@ const dayTitle = s => { const k = dkey(s), t = dkey(Date.now()), y = dkey(Date.n
 const ago = s => { const m = Math.round((Date.now() - new Date(s)) / 60000); if (m < 1) return "только что"; if (m < 60) return m + " мин назад"; const h = Math.floor(m / 60); if (h < 24) return h + " ч " + (m % 60) + " мин назад"; const d = Math.floor(h / 24); return d + " дн. назад"; };
 function byDay(L, fn) { let cur = "", out = ""; L.forEach(x => { const k = dkey(x.ts); if (k !== cur) { cur = k; out += fn.head(dayTitle(x.ts)); } out += fn.item(x); }); return out; }
 
+/* ---------- выполнение заявок: new → work → done ---------- */
+const LATE = 3;   // через сколько дней невыполненная заявка считается «долгой»
+const pl = (n, f) => f[n % 10 === 1 && n % 100 !== 11 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 1 : 2];
+const dd = n => n + " " + pl(n, ["день", "дня", "дней"]);
+const ddGen = n => n + "-" + ({ 1: "го", 2: "х", 3: "х", 4: "х" }[n] || (n === 7 || n === 8 ? "ми" : "ти")) + " " + (n === 1 ? "дня" : "дней");   // «3-х дней»
+const daysSince = (a, b) => Math.max(0, Math.floor(((b ? new Date(b) : Date.now()) - new Date(a)) / 864e5));
+const isOpen = t => t.st !== "done";
+const isLate = t => isOpen(t) && daysSince(t.ts) >= LATE;
+const dfull = s => new Date(s).toLocaleString("ru-RU", { day: "numeric", month: "long", timeZone: TZ });
+const dtxt = s => s ? new Date(s).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: TZ }) : "";
+const ST = { new: "Новая", work: "В работе", done: "Выполнена" };
+function stLine(t) {
+  const n = daysSince(t.ts);
+  if (t.st === "done") return `<div class="stl s-done">✓ Выполнена ${dfull(t.done_ts)}${t.exec ? " · " + esc(t.exec) : ""}</div>`;
+  const wait = n ? `не выполнена ${dd(n)} · с ${dfull(t.ts)}` : "поступила сегодня";
+  if (t.st === "work") return `<div class="stl s-work${isLate(t) ? " late" : ""}">${isLate(t) ? "⏳" : "●"} В работе · ${esc(t.exec)} · ${wait}</div>`;
+  return `<div class="stl s-new${isLate(t) ? " late" : ""}">${isLate(t) ? "⏳" : "●"} Не взята в работу · ${wait}</div>`;
+}
+function openBox(all) {
+  const O = all.filter(isOpen), N = O.filter(t => t.st !== "work"), W = O.filter(t => t.st === "work"), Lt = O.filter(isLate);
+  const old = O.slice().sort((a, b) => new Date(a.ts) - new Date(b.ts))[0];
+  if (!all.length) return "";
+  if (!O.length) return `<div class="obox ok"><b>✓ Все заявки выполнены</b>${sbtn("tf", "st|done", "Выполненные · " + all.length, "och")}</div>`;
+  return `<div class="obox"><div class="obig">${sbtn("tf", "open", `<b>${O.length}</b><span>${pl(O.length, ["заявка не выполнена", "заявки не выполнены", "заявок не выполнено"])}</span>`, "onum")}
+    <div class="ochips">${sbtn("tf", "st|new", "Не взяты в работу · " + N.length, "och")}${sbtn("tf", "st|work", "В работе · " + W.length, "och")}${Lt.length ? sbtn("tf", "late", `⏳ Дольше ${ddGen(LATE)} · ${Lt.length}`, "och late") : ""}${sbtn("tf", "st|done", "Выполненные · " + (all.length - O.length), "och")}</div></div>
+    ${old ? `<button class="oold${isLate(old) ? " late" : ""}" data-a="tgo" data-v="${esc(old.id)}">${isLate(old) ? "⏳ " : ""}Дольше всех ждёт: <b>№ ${old.num} · ${esc(old.cat)}</b> · ${esc(bInfo(old.b).n)} — с ${dfull(old.ts)}${daysSince(old.ts) ? ", " + dd(daysSince(old.ts)) : ", сегодня"}</button>` : ""}</div>`;
+}
+function stBlock(t) {
+  const names = [...new Set([...(S.d.execs || []), ...((S.d.staff || []).map(s => s.name))].filter(Boolean))];
+  const dl = `<datalist id="exl">${names.map(n => `<option value="${esc(n)}">`).join("")}</datalist>`;
+  const n = daysSince(t.ts);
+  if (t.st === "done") return `<div class="tst done"><div class="tsh">✓ Выполнена ${dfull(t.done_ts)}</div>
+    <p>${t.exec ? "Исполнитель: <b>" + esc(t.exec) + "</b> · " : ""}от заявки до выполнения: ${daysSince(t.ts, t.done_ts) ? dd(daysSince(t.ts, t.done_ts)) : "в тот же день"}</p>
+    ${t.note ? `<div class="tnote">${esc(t.note)}</div>` : ""}
+    <div class="tma"><button data-a="tset" data-v="${esc(t.id)}" data-st="work">Вернуть в работу</button></div></div>`;
+  if (t.st === "work") return `<div class="tst work${isLate(t) ? " late" : ""}"><div class="tsh">● В работе у ${esc(t.exec)}</div>
+    <p>Взята в работу ${dfull(t.work_ts)} · заявка не выполнена ${n ? dd(n) + " (с " + dfull(t.ts) + ")" : "— поступила сегодня"}</p>
+    <textarea class="inp" id="tsnote" rows="2" maxlength="1000" placeholder="Что сделано — со слов исполнителя"></textarea>
+    <div class="tma"><button class="pri ok" data-a="tset" data-v="${esc(t.id)}" data-st="done">✓ Выполнена</button><button data-a="tsx">Сменить исполнителя</button><button data-a="tset" data-v="${esc(t.id)}" data-st="new">Снять с работы</button></div>
+    <div class="tsx" hidden><input class="inp" id="tsexec" list="exl" placeholder="Кто выполняет" value="${esc(t.exec)}">${dl}<button class="btn o" data-a="tset" data-v="${esc(t.id)}" data-st="work">Сохранить</button></div></div>`;
+  return `<div class="tst new${isLate(t) ? " late" : ""}"><div class="tsh">● Не взята в работу${n ? " · ждёт " + dd(n) : ""}</div>
+    <p>Кому отдать заявку? Начните вводить — появятся прошлые исполнители и сотрудники.</p>
+    <div class="tsx"><input class="inp" id="tsexec" list="exl" placeholder="ФИО исполнителя">${dl}<button class="btn o" data-a="tset" data-v="${esc(t.id)}" data-st="work">В работу</button></div></div>`;
+}
 function tkCard(t) {
   const b = bInfo(t.b);
-  return `<div class="tk${t.urgent ? " hot" : ""}${isNew(t) ? " new" : ""}" data-id="${esc(t.id)}"><div class="adr" style="--c:${b.color}">${bb(t.b)}<span><b>${esc(b.n)}</b> · ${esc(b.a)}</span></div>
+  return `<div class="tk${t.urgent && isOpen(t) ? " hot" : ""}${isNew(t) ? " new" : ""}${t.st === "done" ? " done" : ""}${isLate(t) ? " lt" : ""}" data-id="${esc(t.id)}"><div class="adr" style="--c:${b.color}">${bb(t.b)}<span><b>${esc(b.n)}</b> · ${esc(b.a)}</span></div>
   <div class="h">${isNew(t) ? '<span class="nbadge">Новая</span>' : ""}<span class="dot">${t.urgent ? "Срочно" : "Обычная"}</span><span>№ ${t.num} · ${esc(t.cat)}</span></div><div class="t">${hm(t.ts)}<br>${day(t.ts)}</div>
   <div class="m">${[t.floor ? "Этаж " + esc(t.floor) : "", esc(t.place)].filter(Boolean).join(" · ") || "Место не указано"}</div>
   <div class="x">${esc(t.text)}</div>
+  ${stLine(t)}
   ${t.photo ? `<div class="m ph"><img loading="lazy" src="${A.API}?action=photo&id=${encodeURIComponent(t.id)}&t=${encodeURIComponent(S.token)}" alt="Фото поломки"></div>` : ""}
   <div class="m">${[esc(t.who), esc(t.fio), esc(t.contact)].filter(Boolean).join(" · ") || "Автор не представился"}</div>
   <div class="mail">${t.sent_to ? "✉ " + esc(t.sent_to) : "Письмо не отправлено"}</div></div>`;
@@ -361,6 +453,7 @@ function tkModal(id) {
    <div class="tmb">
     <div class="adr" style="--c:${b.color}">${bb(t.b)}<span><b>${esc(b.n)}</b> · ${esc(b.a)}</span></div>
     <div class="tmtx">${esc(t.text)}</div>
+    ${stBlock(t)}
     ${ph ? `<a class="tmph" href="${ph}" target="_blank" rel="noopener" title="Открыть фото целиком"><img src="${ph}" alt="Фото поломки"></a>` : ""}
     <dl class="tmg">
      ${row("Когда", esc(full) + ` <span style="color:var(--mut);font-weight:500">· ${ago(t.ts)}</span>`)}
@@ -396,6 +489,11 @@ const SHARE = [
       const m = "mailto:?subject=" + encodeURIComponent("Заявка № " + t.num + (t.urgent ? " · СРОЧНО" : "") + " · " + t.cat) + "&body=" + encodeURIComponent(x);
       const u = "https://mail.yandex.ru/compose?mailto=" + encodeURIComponent(m); if (w) w.location = u; else window.open(u, "_blank", "noopener");
       toast("Картинка сохранена в «Загрузки» — перетащите её в письмо."); } },
+  { id: "print", name: "Распечатать", sub: "листок исполнителю", ic: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>', color: "#282E3C",
+    run: async t => { const w = window.open("", "_blank"); if (!w) return toast("Браузер не дал открыть окно печати");
+      w.document.write("<title>Заявка № " + t.num + "</title><p style='font:16px sans-serif'>Готовлю…</p>");
+      const u = URL.createObjectURL(await tkImage(t));
+      w.document.body.innerHTML = `<style>@page{margin:10mm}body{margin:0;text-align:center}img{max-width:100%;max-height:270mm}</style><img src="${u}" onload="setTimeout(()=>print(),200)">`; } },
   { id: "png", name: "Скачать картинку", ic: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>', color: "#3E7C5A",
     run: async t => { downloadFile(await tkImage(t)); toast("Картинка заявки сохранена"); } },
   { id: "copy", name: "Скопировать текст", ic: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>', color: "#62656D",
@@ -487,6 +585,73 @@ function tkHtml(t) { const w = tkWhere(t), red = t.urgent ? "color:#C0392B;" : "
     + `👤 ${esc([t.who, t.fio, t.contact].filter(Boolean).join(", ") || "автор не представился")}<br>🕒 ${tkWhen(t)}</div>`; }
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeTk(); });
 
+/* ---------- мои входы (устройства) ---------- */
+function uaName(ua) {
+  ua = ua || ""; if (!ua) return { n: "Неизвестное устройство", m: false };
+  const os = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android" : /Macintosh|Mac OS X/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows" : /Linux/.test(ua) ? "Linux" : "Устройство";
+  const br = /YaBrowser/.test(ua) ? "Яндекс Браузер" : /Edg\//.test(ua) ? "Edge" : /OPR\//.test(ua) ? "Opera" : /Firefox\//.test(ua) ? "Firefox" : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "браузер";
+  return { n: os + " · " + br, m: /iPhone|Android.*Mobile/.test(ua) };
+}
+async function devModal() {
+  closeTk();
+  const me = S.me, role = me.super ? "главный админ" : me.admin ? "админ" : "ответственный";
+  const el = document.createElement("div"); el.className = "tmod"; el.id = "tmod";
+  el.innerHTML = `<div class="tmw pk" role="dialog" aria-modal="true"><div class="tmh"><div style="flex:1"><h2>Личный кабинет</h2></div><button class="tmx" data-a="tkclose" aria-label="Закрыть">✕</button></div>
+  <div class="tmb">
+   <section><div class="sl">Обо мне</div>
+    <dl class="tmg">
+     <dt>ФИО</dt><dd>${me.admin ? `<input class="inp" id="pkn" value="${esc(me.name)}" maxlength="120">` : esc(me.name)}</dd>
+     <dt>Почта (логин)</dt><dd>${esc(me.email)}</dd>
+     <dt>Роль</dt><dd>${role}</dd>
+     <dt>Отвечаю за</dt><dd>${me.admin ? "все заявки" : (me.cats.length ? me.cats.map(x => `<span class="tag">${esc(x)}</span>`).join(" ") : '<span class="note">категории не назначены</span>')}</dd>
+    </dl>
+    ${me.admin ? "" : `<p class="note pkn">ФИО и категории меняет админ — так в журнале и письмах всегда настоящее имя.</p>`}
+   </section>
+   <section><div class="sl">Сменить логин (почту)</div>
+    ${me.super ? `<p class="note" style="margin:0">Почта главного админа задаётся в настройках Облака (переменная ADMIN_EMAIL).</p>` : `<input class="inp" id="pke" type="email" placeholder="новая почта, например ivanov@547.team" autocomplete="off">`}
+   </section>
+   <section><div class="sl">Сменить пароль</div>
+    <div class="pk2"><input class="inp" id="pkp1" type="password" placeholder="новый пароль, от 6 символов" autocomplete="new-password"><input class="inp" id="pkp2" type="password" placeholder="ещё раз" autocomplete="new-password"></div>
+   </section>
+   <section class="pkc"><div class="sl">Для сохранения введите текущий пароль</div>
+    <div class="pk2"><input class="inp" id="pkc" type="password" placeholder="текущий пароль" autocomplete="current-password"><button class="btn o" data-a="mesave">Сохранить изменения</button></div>
+    <div class="err" id="pkerr" hidden></div>
+    <p class="note" style="margin:6px 0 0">После смены пароля или почты на всех других устройствах нужно будет войти заново.</p>
+   </section>
+   <section><div class="sl">Где открыт мой кабинет</div><div id="devl"><p class="note">Загрузка…</p></div></section>
+  </div></div>`;
+  document.body.appendChild(el); document.body.style.overflow = "hidden";
+  await devFill();
+}
+async function meSave(btn) {
+  const v = id => ($(id) ? $(id).value.trim() : ""), e = $("pkerr"), show = m => { e.textContent = m; e.hidden = !m; };
+  const p1 = v("pkp1"), p2 = v("pkp2"), em = v("pke"), nm = v("pkn"), cur = $("pkc").value;
+  if (p1 && p1.length < 6) return show("Новый пароль — не короче 6 символов");
+  if (p1 !== p2) return show("Новые пароли не совпадают");
+  if (!p1 && !em && (!nm || nm === S.me.name)) return show("Вы ничего не поменяли");
+  if (!cur) { $("pkc").focus(); return show("Введите текущий пароль"); }
+  show(""); btn.disabled = true;
+  try {
+    const j = await api("me_save", { cur_pw: cur, new_pw: p1, new_email: em, name: nm });
+    const oldSeen = seenKey(); S.me = j.me; if (seenKey() !== oldSeen) { ls.set(seenKey(), ls.get(oldSeen, [])); }
+    closeTk(); await load(true);
+    toast("Сохранено" + (j.ended ? ` · другие устройства отключены: ${j.ended}` : ""));
+  } catch (er) { show(er.message); btn.disabled = false; }
+}
+async function devFill() {
+  const box = $("devl"); if (!box) return;
+  try {
+    const L = (await api("sessions")).sessions, others = L.filter(x => !x.current).length;
+    const when = s => s ? new Date(s).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: TZ }) : "";
+    box.innerHTML = `<div class="devs">${L.map(x => { const u = uaName(x.ua); return `<div class="dev${x.current ? " cur" : ""}">
+      <i>${u.m ? '<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>' : '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg>'}</i>
+      <div><b>${esc(u.n)}</b>${x.current ? ' <span class="tag ok">это устройство</span>' : ""}
+      <small>${[x.seen ? "был(а) активен " + (x.current ? "сейчас" : ago(x.seen)) : "", x.created ? "вход " + when(x.created) : "", x.ip ? "IP " + esc(x.ip) : ""].filter(Boolean).join(" · ") || "вход до обновления кабинета — подробностей нет"}</small></div>
+      ${x.current ? "" : `<button data-a="devend" data-v="${esc(x.id)}">Выйти</button>`}</div>`; }).join("")}</div>
+      ${others ? `<div class="tma"><button class="red" data-a="devend" data-v="*">Выйти на всех других устройствах (${others})</button></div>` : `<p class="note" style="margin:0">Других входов нет — кабинет открыт только здесь.</p>`}`;
+  } catch (e) { box.innerHTML = `<p class="note" style="color:var(--red)">${esc(e.message)}</p>`; }
+}
+
 /* ---------- окно отметки входа ---------- */
 function vModal(id) {
   const V = S.d.visits, v = V.find(x => x.id === id); if (!v) return;
@@ -530,6 +695,9 @@ function fdef(v) {
   const [k, a, b] = v.split("|"), today = dkey(Date.now()), wk = WK();
   const inWk = x => new Date(x.ts) >= wk;
   if (k === "today") return { f: x => dkey(x.ts) === today, l: "за сегодня" };
+  if (k === "open") return { f: isOpen, l: "все невыполненные" };
+  if (k === "late") return { f: isLate, l: "не выполнены дольше " + ddGen(LATE) };
+  if (k === "st") return { f: x => a === "new" ? x.st !== "work" && x.st !== "done" : x.st === a, l: a === "new" ? "не взяты в работу" : a === "work" ? "в работе" : "выполненные" };
   if (k === "urgall") return { f: x => x.urgent, l: "все срочные" };
   if (k === "urg") return { f: x => x.urgent && dkey(x.ts) === today, l: "срочные за сегодня" };
   if (k === "week") return { f: inWk, l: "за 7 дней" };
@@ -576,7 +744,7 @@ function vSideJ() {
 function vTickets() {
   const fd = fdef(S.tf), L = fd ? S.d.tickets.filter(fd.f) : S.d.tickets;
   return `<div class="tgrid"><div class="tw"><div class="bar"><p class="note">${S.me.admin ? "Все заявки, новые сверху." : "Заявки по вашим категориям: " + esc(S.me.cats.join(", ") || "пока не назначены")}</p><span class="acts"><button class="xl" id="allseen" data-a="allseen"${L.some(isNew) ? "" : ' style="display:none"'}>Отметить все прочитанными</button><button class="xl" data-a="exp" data-v="t">Выгрузить в Excel</button></span></div>
-  ${fchip("tf", L.length)}
+  ${openBox(S.d.tickets)}${fchip("tf", L.length)}
   ${L.length ? `<div class="list">${byDay(L, { head: h => `<div class="dayh">${esc(h)}</div>`, item: tkCard })}</div>` : `<div class="empty">${fd ? "Таких заявок нет." : "Заявок пока нет."}</div>`}</div>${vSideT()}</div>`;
 }
 
@@ -628,6 +796,7 @@ function vExport() {
   const e = S.exp, isT = e.kind === "t";
   return `<div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true" aria-label="Выгрузка в Excel"><h3>Выгрузить ${isT ? "заявки" : "журнал"}</h3>
   <div class="fx"><div class="lbl">Здание</div><select id="xb"><option value="">Все здания</option>${A.ORDER.map(k => `<option value="${k}">${esc(A.B[k].c)} — ${esc(A.B[k].n)}</option>`).join("")}</select></div>
+  ${isT ? `<div class="fx"><div class="lbl">Выполнение</div><select id="xs"><option value="">Все заявки</option><option value="open">Только невыполненные</option><option value="done">Только выполненные</option></select></div>` : ""}
   ${isT ? `<div class="fx"><div class="lbl">Категория</div><select id="xc"><option value="">Все категории</option>${S.d.cats.map(c => `<option>${esc(c)}</option>`).join("")}</select></div>` : ""}
   <div class="row2" style="margin-top:0"><div class="fx" style="flex:1"><div class="lbl">С</div><input type="datetime-local" id="x1"></div><div class="fx" style="flex:1"><div class="lbl">По</div><input type="datetime-local" id="x2"></div></div>
   <p class="note">Пустые даты — за всё время.</p>${S.msg ? `<div class="err">${esc(S.msg)}</div>` : ""}
@@ -678,16 +847,18 @@ function xlsx(fname, title, sub, cols, rows) {
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
 }
 function doExport() {
-  const kind = S.exp.kind, b = $("xb").value, c = kind === "t" ? $("xc").value : "", f1 = $("x1").value, f2 = $("x2").value;
-  const inF = x => (!b || x.b === b) && (!c || x.cat === c) && (!f1 || new Date(x.ts) >= new Date(f1)) && (!f2 || new Date(x.ts) <= new Date(f2));
-  const parts = [b ? bInfo(b).n : "все здания", c || "", f1 ? "с " + f1.replace("T", " ") : "", f2 ? "по " + f2.replace("T", " ") : ""].filter(Boolean);
+  const kind = S.exp.kind, b = $("xb").value, c = kind === "t" ? $("xc").value : "", f1 = $("x1").value, f2 = $("x2").value, xs = kind === "t" ? $("xs").value : "";
+  const inF = x => (!b || x.b === b) && (!c || x.cat === c) && (!xs || (xs === "open" ? isOpen(x) : x.st === "done")) && (!f1 || new Date(x.ts) >= new Date(f1)) && (!f2 || new Date(x.ts) <= new Date(f2));
+  const parts = [b ? bInfo(b).n : "все здания", c || "", xs === "open" ? "невыполненные" : xs === "done" ? "выполненные" : "", f1 ? "с " + f1.replace("T", " ") : "", f2 ? "по " + f2.replace("T", " ") : ""].filter(Boolean);
   const stamp = new Date().toLocaleString("ru-RU", { timeZone: TZ, day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
   if (kind === "t") {
     const L = S.d.tickets.filter(inF).slice().reverse();
     if (!L.length) { S.msg = "За этот выбор заявок нет."; return render(); }
     xlsx(`заявки-${dkey(Date.now())}.xlsx`, "Заявки — Добрый ассистент 547", `Выгружено ${stamp} · ${parts.join(" · ")} · заявок: ${L.length}`,
-      [["№", 7, "n"], ["Дата", 12, "d"], ["Время", 8, "t"], ["Здание", 24, "s"], ["Адрес", 22, "s"], ["Категория", 18, "s"], ["Срочно", 8, "s"], ["Этаж", 6, "s"], ["Место", 22, "s"], ["Описание", 44, "w"], ["Кто", 12, "s"], ["ФИО", 24, "s"], ["Контакт", 18, "s"], ["Письмо ушло", 26, "s"]],
-      L.map(t => [t.num, t.ts, t.ts, bInfo(t.b).n, bInfo(t.b).a, t.cat, t.urgent ? "да" : "", t.floor, t.place, t.text, t.who, t.fio, t.contact, t.sent_to]));
+      [["№", 7, "n"], ["Дата", 12, "d"], ["Время", 8, "t"], ["Здание", 24, "s"], ["Адрес", 22, "s"], ["Категория", 18, "s"], ["Срочно", 8, "s"], ["Этаж", 6, "s"], ["Место", 22, "s"], ["Описание", 44, "w"], ["Кто", 12, "s"], ["ФИО", 24, "s"], ["Контакт", 18, "s"], ["Письмо ушло", 26, "s"],
+       ["Статус", 16, "s"], ["Исполнитель", 24, "s"], ["Взята в работу", 17, "s"], ["Выполнена", 17, "s"], ["Дней", 7, "n"], ["Что сделано", 40, "w"]],
+      L.map(t => [t.num, t.ts, t.ts, bInfo(t.b).n, bInfo(t.b).a, t.cat, t.urgent ? "да" : "", t.floor, t.place, t.text, t.who, t.fio, t.contact, t.sent_to,
+        t.st === "done" ? "Выполнена" : t.st === "work" ? "В работе" : "Не взята в работу", t.exec, dtxt(t.work_ts), dtxt(t.done_ts), daysSince(t.ts, t.st === "done" ? t.done_ts : null), t.note]));
   } else {
     const L = S.d.visits.filter(v => v.st === "j" && inF(v)).slice().reverse();
     if (!L.length) { S.msg = "За этот выбор отметок нет."; return render(); }
@@ -707,7 +878,7 @@ function render() {
   const tabs = [["t", "Заявки", U ? `<span class="cnt">${U}</span>` : ""]].concat(me.admin ? [["j", "Журнал", P ? `<span class="cnt g">${P}</span>` : ""], ["a", "Админка", ""]] : []);
   if (!tabs.some(t => t[0] === S.tab)) S.tab = "t";
   const y = scrollY;
-  root.innerHTML = `<header class="top"><div class="in"><img src="logo-dark.png" alt=""><div><h1>Кабинет</h1><small>${esc(me.name)} · ${me.admin ? "админ" : "ответственный"}</small></div><span class="sp"><span class="motto">Незаметная работа, без которой не начнётся ни один урок</span></span><button data-a="logout">Выйти</button></div></header>
+  root.innerHTML = `<header class="top"><div class="in"><img src="logo-dark.png" alt=""><div><h1>Кабинет</h1><small>${esc(me.name)} · ${me.admin ? "админ" : "ответственный"}</small></div><button class="devb" data-a="devs" title="Личный кабинет: данные, пароль, входы"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>Личный кабинет</span></button><span class="sp"><span class="motto">Незаметная работа, без которой не начнётся ни один урок</span></span><button data-a="logout">Выйти</button></div></header>
   <main><nav class="tabs">${tabs.map(t => `<button data-a="tab" data-v="${t[0]}" class="${S.tab === t[0] ? "on" : ""}">${t[1]}${t[2]}</button>`).join("")}</nav>
   ${S.lerr ? `<div class="err" style="margin-bottom:12px">${esc(S.lerr)}</div>` : ""}
   ${{ t: vTickets, j: vJournal, a: vAdmin }[S.tab]()}</main>${S.edit ? vEdit() : ""}${S.exp ? vExport() : ""}`;
@@ -735,6 +906,17 @@ document.addEventListener("click", async e => {
   else if (a === "jpend") { S.jf = ""; render(); const p = $("pend"); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" }); }
   else if (a === "tgo") { S.tf = ""; render(); const c = document.querySelector('.tk[data-id="' + v + '"]'); if (c) { c.scrollIntoView({ behavior: "smooth", block: "center" }); c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 1600); } }
   else if (a === "tkclose") closeTk();
+  else if (a === "tsx") { const x = document.querySelector("#tmod .tst .tsx"); if (x) { x.hidden = !x.hidden; if (!x.hidden) $("tsexec").focus(); } }
+  else if (a === "tset") {
+    const st = el.dataset.st, ex = $("tsexec") ? $("tsexec").value.trim() : "", note = $("tsnote") ? $("tsnote").value.trim() : "";
+    if (st === "work" && !ex && !(S.d.tickets.find(x => x.id === v) || {}).exec) { $("tsexec").focus(); $("tsexec").classList.add("bad"); return; }
+    if (st === "done" && !note) { const n = $("tsnote"); n.classList.add("bad"); n.placeholder = "Напишите, что сделано — без этого заявку не закрыть"; n.focus(); return; }
+    el.disabled = true;
+    try { await api("tset", { id: v, st, exec: ex || (S.d.tickets.find(x => x.id === v) || {}).exec || "", note }); await load(true); tkModal(v); toast(st === "done" ? "Заявка выполнена ✓" : st === "work" ? "Заявка в работе" : "Заявка снята с работы"); }
+    catch (er) { toast(er.message); el.disabled = false; } }
+  else if (a === "devs") devModal();
+  else if (a === "mesave") meSave(el);
+  else if (a === "devend") { el.disabled = true; try { await api("session_end", v === "*" ? { others: true } : { id: v }); toast(v === "*" ? "Вышли на всех других устройствах" : "Устройство отключено"); } catch (er) { toast(er.message); } devFill(); }
   else if (a === "shmenu") shMenu(v);
   else if (a === "shgo") { const t = S.d.tickets.find(x => x.id === v), sh = SHARE.find(x => x.id === el.dataset.s); $("shm").hidden = true; if (t && sh) sh.run(t, tkText(t)); }
   else if (a === "vopen") vModal(v);
