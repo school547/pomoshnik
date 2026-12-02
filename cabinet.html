@@ -381,12 +381,12 @@ const touch = () => matchMedia("(pointer:coarse)").matches;
 function toast(msg) { let el = $("toast"); if (!el) { el = document.createElement("div"); el.id = "toast"; document.body.appendChild(el); } el.textContent = msg; el.className = "show"; clearTimeout(toast.t); toast.t = setTimeout(() => el.className = "", 4200); }
 async function copyText(x) { try { await navigator.clipboard.writeText(x); return true; } catch (_) { return false; } }
 const SHARE = [
-  { id: "max", name: "MAX", sub: "картинкой", ic: '<path d="M4 5h16v11H9l-5 4z"/>', color: "#6B4DF0",
+  { id: "max", name: "MAX", sub: touch() ? "картинкой" : "текстом", ic: '<path d="M4 5h16v11H9l-5 4z"/>', color: "#6B4DF0",
     run: async (t, x) => {
-      if (await shareImage(t, x)) return;
-      if (touch()) { location.href = "https://max.ru/:share?text=" + encodeURIComponent(x); return; }
-      const ok = await copyImage(t); window.open("https://web.max.ru/", "_blank", "noopener");
-      toast(ok ? "Картинка заявки скопирована. В MAX выберите чат и вставьте (⌘V)." : "Не получилось скопировать картинку — нажмите «Скачать картинку»."); } },
+      if (touch()) { if (await shareImage(t, x)) return; location.href = "https://max.ru/:share?text=" + encodeURIComponent(x); return; }
+      const w = window.open("about:blank", "_blank"); const ok = await copyText(x);
+      if (w) w.location = "https://web.max.ru/"; else window.open("https://web.max.ru/", "_blank", "noopener");
+      toast(ok ? "Текст заявки скопирован. В MAX откройте чат и вставьте (⌘V)." : "Не получилось скопировать текст."); } },
   { id: "ymail", name: "Яндекс Почта", sub: "картинка во вложении", ic: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', color: "#E5432E",
     run: async (t, x) => {
       if (touch() && await shareImage(t, x)) return;
