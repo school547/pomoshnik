@@ -200,6 +200,7 @@ tr.dh td{background:#F7F5F1;font-family:Oswald,sans-serif;font-weight:600;text-t
 .tsx{display:flex;gap:8px}.tsx[hidden]{display:none}.tsx .inp{flex:1;background:#fff}.tsx .btn{flex:none;min-height:46px}
 .tst textarea{background:#fff;resize:vertical}
 .inp.bad{border-color:var(--red);box-shadow:0 0 0 2px #F5C6BF}
+.tmail{font-size:13px !important;color:#4A4D55 !important}.tmail.no{color:#8D8A83 !important}
 .tnote{background:#fff;border-radius:10px;padding:9px 12px;font-size:14.5px;white-space:pre-wrap}
 .tma .pri.ok,.tma .ok{background:#2F7D45;border-color:#2F7D45;color:#fff}
 @media(max-width:560px){.tsx{flex-direction:column}.obox.ok{flex-direction:column;align-items:flex-start}}
@@ -384,6 +385,8 @@ const ago = s => { const m = Math.round((Date.now() - new Date(s)) / 60000); if 
 function byDay(L, fn) { let cur = "", out = ""; L.forEach(x => { const k = dkey(x.ts); if (k !== cur) { cur = k; out += fn.head(dayTitle(x.ts)); } out += fn.item(x); }); return out; }
 
 /* ---------- выполнение заявок: new → work → done ---------- */
+const authorMail = t => ((t.contact || "").match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/) || [""])[0];
+const mailNote = (t, what) => authorMail(t) ? `<p class="tmail">✉ Автору уйдёт письмо «${what}» на <b>${esc(authorMail(t))}</b></p>` : `<p class="tmail no">Автор не оставил почту — письмо не уйдёт.</p>`;
 const LATE = 3;   // через сколько дней невыполненная заявка считается «долгой»
 const pl = (n, f) => f[n % 10 === 1 && n % 100 !== 11 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 1 : 2];
 const dd = n => n + " " + pl(n, ["день", "дня", "дней"]);
@@ -421,11 +424,11 @@ function stBlock(t) {
   if (t.st === "work") return `<div class="tst work${isLate(t) ? " late" : ""}"><div class="tsh">● В работе у ${esc(t.exec)}</div>
     <p>Взята в работу ${dfull(t.work_ts)} · заявка не выполнена ${n ? dd(n) + " (с " + dfull(t.ts) + ")" : "— поступила сегодня"}</p>
     <textarea class="inp" id="tsnote" rows="2" maxlength="1000" placeholder="Что сделано — со слов исполнителя"></textarea>
-    <div class="tma"><button class="pri ok" data-a="tset" data-v="${esc(t.id)}" data-st="done">✓ Выполнена</button><button data-a="tsx">Сменить исполнителя</button><button data-a="tset" data-v="${esc(t.id)}" data-st="new">Снять с работы</button></div>
+    <div class="tma"><button class="pri ok" data-a="tset" data-v="${esc(t.id)}" data-st="done">✓ Выполнена</button><button data-a="tsx">Сменить исполнителя</button><button data-a="tset" data-v="${esc(t.id)}" data-st="new">Снять с работы</button></div>${mailNote(t, "✅ выполнена")}
     <div class="tsx" hidden><input class="inp" id="tsexec" list="exl" placeholder="Кто выполняет" value="${esc(t.exec)}">${dl}<button class="btn o" data-a="tset" data-v="${esc(t.id)}" data-st="work">Сохранить</button></div></div>`;
   return `<div class="tst new${isLate(t) ? " late" : ""}"><div class="tsh">● Не взята в работу${n ? " · ждёт " + dd(n) : ""}</div>
     <p>Кому отдать заявку? Начните вводить — появятся прошлые исполнители и сотрудники.</p>
-    <div class="tsx"><input class="inp" id="tsexec" list="exl" placeholder="ФИО исполнителя">${dl}<button class="btn o" data-a="tset" data-v="${esc(t.id)}" data-st="work">В работу</button></div></div>`;
+    <div class="tsx"><input class="inp" id="tsexec" list="exl" placeholder="ФИО исполнителя">${dl}<button class="btn o" data-a="tset" data-v="${esc(t.id)}" data-st="work">В работу</button></div>${mailNote(t, "🔧 принята в работу")}</div>`;
 }
 function tkCard(t) {
   const b = bInfo(t.b);
@@ -444,7 +447,7 @@ function tkModal(id) {
   markSeen(id); closeTk();
   const b = bInfo(t.b), ph = t.photo ? `${A.API}?action=photo&id=${encodeURIComponent(t.id)}&t=${encodeURIComponent(S.token)}` : "";
   const full = new Date(t.ts).toLocaleString("ru-RU", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: TZ });
-  const c = t.contact || "", mail = /@/.test(c) ? c.trim() : "", tel = !mail && /\d{5,}/.test(c.replace(/\D/g, "")) ? c.replace(/[^\d+]/g, "") : "";
+  const c = t.contact || "", mail = authorMail(t), telRaw = c.replace(/[^\s,;]*@[^\s,;]*/g, ""), tel = /\d{5,}/.test(telRaw.replace(/\D/g, "")) ? telRaw.replace(/[^\d+]/g, "") : "";
   const resp = (S.d.staff || []).filter(p => (p.cats || []).includes(t.cat)).map(p => p.name || p.email);
   const row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : "";
   const el = document.createElement("div"); el.className = "tmod"; el.id = "tmod";
@@ -576,12 +579,12 @@ async function shareImage(t, x) { const f = await tkImage(t); if (navigator.canS
 const tkWhen = t => new Date(t.ts).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: TZ });
 function tkWhere(t) { const b = bInfo(t.b); return { place: [t.floor ? "этаж " + t.floor : "", t.place].filter(Boolean).join(", ") || "место не указано", bld: b.n + ", " + b.a }; }
 function tkText(t) { const w = tkWhere(t);
-  return [`${t.urgent ? "🔴 СРОЧНО · " : ""}Заявка № ${t.num} · ${t.cat}`, "", `📍 ГДЕ: ${w.place} — ${w.bld}`, "", `🛠 ЧТО: ${t.text}`, "",
+  return [`${t.urgent ? "🔴 СРОЧНО · " : ""}Заявка № ${t.num} · ${t.cat}`, "", `📍 ГДЕ: ${w.place} — ${w.bld}`, "", `🔧 ЧТО: ${t.text}`, "",
     `👤 ${[t.who, t.fio, t.contact].filter(Boolean).join(", ") || "автор не представился"}`, `🕒 ${tkWhen(t)}`].join("\n"); }
 function tkHtml(t) { const w = tkWhere(t), red = t.urgent ? "color:#C0392B;" : "";
   return `<div><b style="${red}">${t.urgent ? "🔴 СРОЧНО · " : ""}Заявка № ${t.num} · ${esc(t.cat)}</b><br><br>`
     + `📍 <b style="color:#1F5FA8">ГДЕ: ${esc(w.place)}</b> — ${esc(w.bld)}<br><br>`
-    + `🛠 <b style="${red || "color:#B4561A;"}">ЧТО: ${esc(t.text)}</b><br><br>`
+    + `🔧 <b style="${red || "color:#B4561A;"}">ЧТО: ${esc(t.text)}</b><br><br>`
     + `👤 ${esc([t.who, t.fio, t.contact].filter(Boolean).join(", ") || "автор не представился")}<br>🕒 ${tkWhen(t)}</div>`; }
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeTk(); });
 
@@ -912,7 +915,8 @@ document.addEventListener("click", async e => {
     if (st === "work" && !ex && !(S.d.tickets.find(x => x.id === v) || {}).exec) { $("tsexec").focus(); $("tsexec").classList.add("bad"); return; }
     if (st === "done" && !note) { const n = $("tsnote"); n.classList.add("bad"); n.placeholder = "Напишите, что сделано — без этого заявку не закрыть"; n.focus(); return; }
     el.disabled = true;
-    try { await api("tset", { id: v, st, exec: ex || (S.d.tickets.find(x => x.id === v) || {}).exec || "", note }); await load(true); tkModal(v); toast(st === "done" ? "Заявка выполнена ✓" : st === "work" ? "Заявка в работе" : "Заявка снята с работы"); }
+    try { const r = await api("tset", { id: v, st, exec: ex || (S.d.tickets.find(x => x.id === v) || {}).exec || "", note }); await load(true); tkModal(v);
+      toast((st === "done" ? "Заявка выполнена ✓" : st === "work" ? "Заявка в работе" : "Заявка снята с работы") + (r.mailed ? " · письмо автору ушло" : "")); }
     catch (er) { toast(er.message); el.disabled = false; } }
   else if (a === "devs") devModal();
   else if (a === "mesave") meSave(el);
