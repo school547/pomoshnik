@@ -106,6 +106,38 @@ tr.dh td{background:#F7F5F1;font-family:Oswald,sans-serif;font-weight:600;text-t
 .tk.hot .m,.tk.hot .t{color:#A0493E}
 .adr{grid-column:1/-1;display:flex;gap:8px;align-items:center;background:color-mix(in srgb,var(--c) 13%,#fff);color:color-mix(in srgb,var(--c) 75%,#000);border-radius:10px;padding:5px 10px 5px 5px;margin:-3px -4px 6px;font-size:14px}
 .tk.hot .adr{background:#fff}
+.tk{cursor:pointer;transition:background .25s,border-color .25s,box-shadow .2s,transform .15s}
+.tk:hover{transform:translateY(-1px)}
+/* прочитанные: обычные — серые, срочные — бледно-красные */
+.tk:not(.new):not(.hot){background:#EFEDE9;border-color:#E2DED7}
+.tk:not(.new):not(.hot) .h,.tk:not(.new):not(.hot) .x{color:#5D6069}
+.tk:not(.new):not(.hot) .adr{opacity:.8}
+.tk.hot:not(.new){background:#F8EEEC;border:1px solid #E7C3BD;box-shadow:inset 6px 0 0 #DFA197}
+.tk.hot:not(.new) .h,.tk.hot:not(.new) .x{color:#8A5A54}
+.tk.hot:not(.new) .m,.tk.hot:not(.new) .t{color:#A27A74}
+.tk.hot:not(.new) .dot{background:#DFA197}
+/* окно заявки поверх списка */
+.tmod{position:fixed;inset:0;z-index:60;background:rgba(28,32,42,.45);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:grid;place-items:center;padding:16px;animation:tmf .18s ease}
+@keyframes tmf{from{opacity:0}}
+.tmw{background:#fff;border-radius:20px;width:min(640px,100%);max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.28);animation:tmu .2s ease}
+@keyframes tmu{from{transform:translateY(14px) scale(.98)}}
+.tmw.hot{border-top:8px solid var(--red)}
+.tmh{display:flex;gap:12px;align-items:flex-start;padding:18px 20px 12px;border-bottom:1px solid var(--ln)}
+.tmh h2{margin:0;font-family:Oswald,sans-serif;font-size:22px;line-height:1.2;flex:1}
+.tmh .dot{margin-bottom:6px}
+.tmw.hot .tmh .dot{background:var(--red);color:#fff;border-radius:7px;padding:2px 8px 2px 6px}.tmw.hot .tmh .dot::before{background:#fff}
+.tmx{border:0;background:#F1EFEB;border-radius:10px;width:38px;height:38px;font-size:20px;cursor:pointer;flex:none}
+.tmb{padding:14px 20px 20px;display:grid;gap:14px}
+.tmb .adr{margin:0}
+.tmtx{font-size:17px;line-height:1.45;white-space:pre-wrap;background:#F7F5F1;border-radius:12px;padding:12px 14px}
+.tmw.hot .tmtx{background:var(--redbg);color:#7E2419}
+.tmg{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;font-size:14.5px}
+.tmg dt{color:var(--mut)}.tmg dd{margin:0;font-weight:600}
+.tmph img{width:100%;max-height:420px;object-fit:contain;background:#F1EFEB;border-radius:12px;display:block}
+.tma{display:flex;gap:8px;flex-wrap:wrap}
+.tma a,.tma button{border:1px solid var(--ln);background:#fff;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;font-size:14px;color:var(--ink);text-decoration:none;cursor:pointer}
+.tma .pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+@media(max-width:560px){.tmg{grid-template-columns:1fr;gap:2px}.tmg dd{margin-bottom:8px}.tmod{place-items:end center;padding:0}.tmw{border-radius:20px 20px 0 0;max-height:92vh}}
 .adr b{font-weight:800}
 .bb{display:inline-grid;place-items:center;min-width:30px;height:28px;padding:0 6px;border-radius:8px;color:#fff;font-weight:800;font-size:12.5px;flex:none}
 .h{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-weight:700}
@@ -280,10 +312,42 @@ function tkCard(t) {
   <div class="h">${isNew(t) ? '<span class="nbadge">Новая</span>' : ""}<span class="dot">${t.urgent ? "Срочно" : "Обычная"}</span><span>№ ${t.num} · ${esc(t.cat)}</span></div><div class="t">${hm(t.ts)}<br>${day(t.ts)}</div>
   <div class="m">${[t.floor ? "Этаж " + esc(t.floor) : "", esc(t.place)].filter(Boolean).join(" · ") || "Место не указано"}</div>
   <div class="x">${esc(t.text)}</div>
-  ${t.photo ? `<div class="m ph"><a href="${A.API}?action=photo&id=${encodeURIComponent(t.id)}&t=${encodeURIComponent(S.token)}" target="_blank" rel="noopener"><img loading="lazy" src="${A.API}?action=photo&id=${encodeURIComponent(t.id)}&t=${encodeURIComponent(S.token)}" alt="Фото поломки"></a></div>` : ""}
+  ${t.photo ? `<div class="m ph"><img loading="lazy" src="${A.API}?action=photo&id=${encodeURIComponent(t.id)}&t=${encodeURIComponent(S.token)}" alt="Фото поломки"></div>` : ""}
   <div class="m">${[esc(t.who), esc(t.fio), esc(t.contact)].filter(Boolean).join(" · ") || "Автор не представился"}</div>
   <div class="mail">${t.sent_to ? "✉ " + esc(t.sent_to) : "Письмо не отправлено"}</div></div>`;
 }
+/* ---------- окно заявки ---------- */
+function tkModal(id) {
+  const t = S.d.tickets.find(x => x.id === id); if (!t) return;
+  markSeen(id); closeTk();
+  const b = bInfo(t.b), ph = t.photo ? `${A.API}?action=photo&id=${encodeURIComponent(t.id)}&t=${encodeURIComponent(S.token)}` : "";
+  const full = new Date(t.ts).toLocaleString("ru-RU", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: TZ });
+  const c = t.contact || "", mail = /@/.test(c) ? c.trim() : "", tel = !mail && /\d{5,}/.test(c.replace(/\D/g, "")) ? c.replace(/[^\d+]/g, "") : "";
+  const resp = (S.d.staff || []).filter(p => (p.cats || []).includes(t.cat)).map(p => p.name || p.email);
+  const row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : "";
+  const el = document.createElement("div"); el.className = "tmod"; el.id = "tmod";
+  el.innerHTML = `<div class="tmw${t.urgent ? " hot" : ""}" role="dialog" aria-modal="true">
+   <div class="tmh"><div style="flex:1"><span class="dot">${t.urgent ? "Срочно" : "Обычная"}</span><h2>№ ${t.num} · ${esc(t.cat)}</h2></div><button class="tmx" data-a="tkclose" aria-label="Закрыть">✕</button></div>
+   <div class="tmb">
+    <div class="adr" style="--c:${b.color}">${bb(t.b)}<span><b>${esc(b.n)}</b> · ${esc(b.a)}</span></div>
+    <div class="tmtx">${esc(t.text)}</div>
+    ${ph ? `<a class="tmph" href="${ph}" target="_blank" rel="noopener" title="Открыть фото целиком"><img src="${ph}" alt="Фото поломки"></a>` : ""}
+    <dl class="tmg">
+     ${row("Когда", esc(full) + ` <span style="color:var(--mut);font-weight:500">· ${ago(t.ts)}</span>`)}
+     ${row("Этаж", esc(t.floor))}${row("Место", esc(t.place) || '<span style="color:var(--mut);font-weight:500">не указано</span>')}
+     ${row("Кто прислал", [esc(t.who), esc(t.fio)].filter(Boolean).join(" · ") || '<span style="color:var(--mut);font-weight:500">не представился</span>')}
+     ${row("Контакт", esc(c))}
+     ${S.me.admin ? row("Отвечают", resp.length ? esc(resp.join(", ")) : '<span style="color:var(--mut);font-weight:500">никто — письмо уходит админам</span>') : ""}
+     ${row("Письмо ушло", t.sent_to ? esc(t.sent_to) : '<span style="color:var(--red)">не отправлено</span>')}
+    </dl>
+    <div class="tma">${tel ? `<a class="pri" href="tel:${esc(tel)}">Позвонить автору</a>` : ""}${mail ? `<a class="pri" href="mailto:${esc(mail)}?subject=${encodeURIComponent("Заявка № " + t.num + " · " + t.cat)}">Написать автору</a>` : ""}<button data-a="tkcopy" data-v="${esc(t.id)}">Скопировать текст заявки</button><button data-a="tkclose">Закрыть</button></div>
+   </div></div>`;
+  document.body.appendChild(el); document.body.style.overflow = "hidden";
+}
+function closeTk() { const m = $("tmod"); if (m) m.remove(); document.body.style.overflow = ""; }
+function tkText(t) { const b = bInfo(t.b); return [`Заявка № ${t.num}${t.urgent ? " · СРОЧНО" : ""} · ${t.cat}`, `${b.n}, ${b.a}`, [t.floor ? "этаж " + t.floor : "", t.place].filter(Boolean).join(", "), t.text, [t.who, t.fio, t.contact].filter(Boolean).join(", "), day(t.ts) + " " + hm(t.ts)].filter(Boolean).join("\n"); }
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeTk(); });
+
 /* ---------- быстрый отбор по клику в сводке ---------- */
 const WK = () => Date.now() - 7 * 864e5;
 function fdef(v) {
@@ -291,6 +355,7 @@ function fdef(v) {
   const [k, a, b] = v.split("|"), today = dkey(Date.now()), wk = WK();
   const inWk = x => new Date(x.ts) >= wk;
   if (k === "today") return { f: x => dkey(x.ts) === today, l: "за сегодня" };
+  if (k === "urgall") return { f: x => x.urgent, l: "все срочные" };
   if (k === "urg") return { f: x => x.urgent && dkey(x.ts) === today, l: "срочные за сегодня" };
   if (k === "week") return { f: inWk, l: "за 7 дней" };
   if (k === "b") return { f: x => inWk(x) && x.b === a, l: bInfo(a).n + " · 7 дней" };
@@ -315,7 +380,7 @@ function vSideT() {
   const t = L.find(x => x.urgent);
   return `<aside class="side">
   ${t ? `<button class="sbox dark hot" data-a="tgo" data-v="${esc(t.id)}"><h3>Последняя срочная</h3><div class="lv">${bb(t.b)}<div><b>№ ${t.num} · ${esc(t.cat)}</b><small>${esc(bInfo(t.b).n)}</small></div></div><p>${esc(t.text.slice(0, 120))}${t.text.length > 120 ? "…" : ""}</p><p class="mt">${[esc(t.fio), day(t.ts) + " " + hm(t.ts), ago(t.ts)].filter(Boolean).join(" · ")}</p></button>` : `<div class="sbox"><h3>Последняя срочная</h3><p class="note" style="margin:0">Срочных заявок пока не было.</p></div>`}
-  <div class="sbox"><h3>Сводка заявок</h3>${kpi("tf", [[T.length, "сегодня", 0, "today"], [T.filter(x => x.urgent).length, "срочных сегодня", 1, "urg"], [W.length, "за 7 дней", 0, "week"]])}
+  <div class="sbox"><h3>Сводка заявок</h3>${kpi("tf", [[T.filter(x => x.urgent).length, "срочных сегодня", 1, "urg"], [L.filter(x => x.urgent).length, "всего срочных", 0, "urgall"], [W.length, "за 7 дней", 0, "week"]])}
   ${bars(L, "tf")}
   ${top.length ? `<div class="sl">Чаще всего · 7 дней</div><div class="tops">${top.map(([c, n]) => sbtn("tf", "c|" + c, `<i>${icon(c)}</i>${esc(c)} <b>${n}</b>`)).join("")}</div>` : ""}</div>
   </aside>`;
@@ -479,9 +544,9 @@ function render() {
 /* ---------- действия ---------- */
 function syncEd() { const e = S.edit; if (!e) return; const n = $("en"), m = $("em"), p = $("ep"), a = $("ea"); if (n) e.name = n.value; if (m) e.email = m.value; if (p) e.pw = p.value; if (a) e.admin = a.checked; }
 async function act(fn) { try { await fn(); await load(true); } catch (e) { S.msg = e.message; S.lerr = S.edit || S.exp ? S.lerr : e.message; render(); } }
-document.addEventListener("mouseover", e => { const c = e.target.closest(".tk.new"); if (c) markSeen(c.dataset.id); });
 document.addEventListener("click", async e => {
-  { const c = e.target.closest(".tk.new"); if (c) markSeen(c.dataset.id); }
+  if (e.target.id === "tmod") return closeTk();
+  { const c = e.target.closest(".tk"); if (c && !e.target.closest("a,button")) return tkModal(c.dataset.id); }
   if (e.target.id === "ov") { S.edit = null; S.exp = null; S.msg = ""; return render(); }
   const el = e.target.closest("[data-a]"); if (!el) return;
   const a = el.dataset.a, v = el.dataset.v;
@@ -493,6 +558,8 @@ document.addEventListener("click", async e => {
   else if (a === "tf" || a === "jf") { S[a] = S[a] === v ? "" : v; render(); const m = document.querySelector("main"); if (m) scrollTo({ top: 0, behavior: "smooth" }); }
   else if (a === "jpend") { S.jf = ""; render(); const p = $("pend"); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" }); }
   else if (a === "tgo") { S.tf = ""; render(); const c = document.querySelector('.tk[data-id="' + v + '"]'); if (c) { c.scrollIntoView({ behavior: "smooth", block: "center" }); c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 1600); } }
+  else if (a === "tkclose") closeTk();
+  else if (a === "tkcopy") { const t = S.d.tickets.find(x => x.id === v); try { await navigator.clipboard.writeText(tkText(t)); el.textContent = "Скопировано ✓"; } catch (_) { el.textContent = "Не получилось скопировать"; } }
   else if (a === "allseen") { S.d.tickets.forEach(t => S.seen.add(t.id)); saveSeen(); render(); updBadge(); }
   else if (a === "vset") act(() => api("vset", { id: v, st: el.dataset.st, trust: !!el.dataset.trust }));
   else if (a === "ldel") act(() => api("list_edit", { key: el.dataset.k, op: "del", value: v }));
