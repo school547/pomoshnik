@@ -37,6 +37,50 @@ main{max-width:1500px;margin:0 auto;padding:16px max(4vw,16px) 48px}
 .note{font-size:13px;color:var(--mut)}
 .list{display:grid;gap:10px}
 .tw{max-width:920px}
+.tgrid{display:block}
+.side{display:none}
+@media(min-width:1200px){.tgrid{display:grid;grid-template-columns:minmax(0,880px) 340px;gap:24px;align-items:start}.side{display:grid;gap:14px;position:sticky;top:16px}}
+.sbox{background:#fff;border:1px solid var(--ln);border-radius:16px;padding:16px}
+.sbox h3{font-size:17px;margin-bottom:12px}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.kpi button{border:0;text-align:left;background:#F5F3EF;border-radius:12px;padding:10px 8px;cursor:pointer}
+.kpi button:hover,.brow:hover,.tops button:hover{background:#ECE8E1}
+.kpi button.on,.brow.on,.tops button.on{box-shadow:inset 0 0 0 2px var(--or)}
+.kpi .r:hover{background:#F8D3CC}
+.kpi b{display:block;font-family:Oswald,sans-serif;font-size:28px;font-weight:600;line-height:1}
+.kpi span{font-size:12px;color:var(--mut);line-height:1.2;display:block;margin-top:4px}
+.kpi .r{background:var(--redbg)}.kpi .r b{color:var(--red)}
+.sl{font-size:12.5px;font-weight:700;color:var(--mut);margin:14px 0 8px}
+.brow{width:100%;border:0;background:none;border-radius:8px;padding:3px 4px;cursor:pointer;text-align:left;display:grid;grid-template-columns:168px minmax(0,1fr) 24px;gap:8px;align-items:center;margin-bottom:6px;font-size:13px}
+.brow .bn{display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden}
+.brow .bn span{overflow:hidden;text-overflow:ellipsis}
+.brow .bb{min-width:26px;height:22px;font-size:11px;border-radius:6px}
+.bar2{height:10px;background:#F1EEE9;border-radius:99px;overflow:hidden}
+.bar2 i{display:block;height:100%;border-radius:99px}
+.brow>b{text-align:right}
+.tops{display:grid;gap:6px}
+.tops button{display:flex;align-items:center;gap:8px;font-size:13.5px;width:100%;border:0;background:none;border-radius:8px;padding:4px;cursor:pointer;text-align:left}
+.tops i{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:#F1EEE9}
+.tops svg{width:16px;height:16px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tops b{margin-left:auto}
+.sbox.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sbox.dark h3{color:var(--or)}
+.sbox.dark{width:100%;text-align:left}
+button.sbox{cursor:pointer;font:inherit}
+button.sbox:hover{filter:brightness(1.06)}
+.fchip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#FBEBDD;border:1px solid #F0CDA9;border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:14px}
+.fchip button{margin-left:auto;border:0;background:#fff;border-radius:8px;padding:6px 10px;font-weight:700;font-size:13px;cursor:pointer}
+.tk.flash{animation:fl 1.6s ease}
+@keyframes fl{0%,40%{box-shadow:0 0 0 4px var(--or)}100%{box-shadow:none}}
+.sbox.dark.hot{background:var(--red);border-color:var(--red)}
+.sbox.dark.hot h3,.sbox.dark.hot small,.sbox.dark.hot .mt{color:#FBE3DF}
+.tops .bb{min-width:26px;height:22px;font-size:11px;border-radius:6px}
+.tgrid .card{max-width:none}
+.lv{display:flex;gap:10px;align-items:center}
+.lv b{display:block;font-size:15px}.lv small{color:#C9CBD1;font-size:13px}
+.sbox.dark p{margin:10px 0 0;font-size:13.5px;line-height:1.4}
+.sbox.dark .mt{color:#C9CBD1;margin-top:4px}
+.lnk2{border:0;background:none;color:var(--or);font-weight:700;font-size:13.5px;padding:10px 0 0}
 .dayh{font-family:Oswald,sans-serif;font-weight:600;text-transform:uppercase;font-size:15px;color:var(--mut);margin:18px 0 8px;display:flex;align-items:center;gap:10px}
 .dayh:first-child{margin-top:4px}
 .dayh::after{content:"";flex:1;height:1px;background:var(--ln)}
@@ -173,7 +217,7 @@ const dkey = d => new Date(d).toLocaleDateString("sv-SE", { timeZone: TZ });
 const day = s => dkey(s) === dkey(Date.now()) ? "сегодня" : new Date(s).toLocaleDateString("ru-RU", { day: "numeric", month: "short", timeZone: TZ });
 const norm = s => String(s).toLowerCase().replace(/kto/g, "кто").replace(/a/g, "а").replace(/[^a-zа-яё0-9]/g, "");
 
-const S = { token: ls.get("pm_token", ""), me: null, tab: "t", d: null, edit: null, msg: "", scat: "", exp: null, loading: false, lerr: "" };
+const S = { token: ls.get("pm_token", ""), me: null, tab: "t", d: null, edit: null, msg: "", scat: "", exp: null, loading: false, lerr: "", tf: "", jf: "" };
 
 async function api(action, data) {
   const r = await fetch(A.API + "?action=" + action, { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify(Object.assign({ token: S.token }, data || {})) });
@@ -240,25 +284,73 @@ function tkCard(t) {
   <div class="m">${[esc(t.who), esc(t.fio), esc(t.contact)].filter(Boolean).join(" · ") || "Автор не представился"}</div>
   <div class="mail">${t.sent_to ? "✉ " + esc(t.sent_to) : "Письмо не отправлено"}</div></div>`;
 }
+/* ---------- быстрый отбор по клику в сводке ---------- */
+const WK = () => Date.now() - 7 * 864e5;
+function fdef(v) {
+  if (!v) return null;
+  const [k, a, b] = v.split("|"), today = dkey(Date.now()), wk = WK();
+  const inWk = x => new Date(x.ts) >= wk;
+  if (k === "today") return { f: x => dkey(x.ts) === today, l: "за сегодня" };
+  if (k === "urg") return { f: x => x.urgent && dkey(x.ts) === today, l: "срочные за сегодня" };
+  if (k === "week") return { f: inWk, l: "за 7 дней" };
+  if (k === "b") return { f: x => inWk(x) && x.b === a, l: bInfo(a).n + " · 7 дней" };
+  if (k === "c") return { f: x => inWk(x) && x.cat === a, l: a + " · 7 дней" };
+  if (k === "r") return { f: x => inWk(x) && x.b === b && x.rooms.includes(a), l: a + " · " + bInfo(b).n + " · 7 дней" };
+  return null;
+}
+const fchip = (key, n) => { const d = fdef(S[key]); return d ? `<div class="fchip">Показано: <b>${esc(d.l)}</b> · ${n} <button data-a="${key}" data-v="">✕ Показать все</button></div>` : ""; };
+const sbtn = (key, v, inner, cls) => `<button class="${cls || ""}${S[key] === v ? " on" : ""}" data-a="${key}" data-v="${esc(v)}">${inner}</button>`;
+function bars(list, key) {
+  const wk = Date.now() - 7 * 864e5, W = list.filter(x => new Date(x.ts) >= wk);
+  const byB = A.ORDER.map(k => [k, W.filter(t => t.b === k).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+  const max = Math.max(1, ...byB.map(x => x[1]));
+  return byB.length ? `<div class="sl">По зданиям · 7 дней</div>${byB.map(([k, n]) => sbtn(key, "b|" + k, `<span class="bn">${bb(k)}<span>${esc(bInfo(k).n.replace(/^(Школа|Сад) /, "").replace(/[«»]/g, ""))}</span></span><span class="bar2"><i style="width:${Math.round(n / max * 100)}%;background:${bInfo(k).color}"></i></span><b>${n}</b>`, "brow")).join("")}` : `<p class="note">За неделю записей не было.</p>`;
+}
+const kpi = (key, items) => `<div class="kpi">${items.map(([n, l, r, v]) => sbtn(key, v, `<b>${n}</b><span>${l}</span>`, r && n ? "r" : "")).join("")}</div>`;
+function vSideT() {
+  const L = S.d.tickets, today = dkey(Date.now()), wk = WK();
+  const T = L.filter(t => dkey(t.ts) === today), W = L.filter(t => new Date(t.ts) >= wk);
+  const cc = {}; W.forEach(t => { cc[t.cat] = (cc[t.cat] || 0) + 1; });
+  const top = Object.entries(cc).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const t = L.find(x => x.urgent);
+  return `<aside class="side">
+  ${t ? `<button class="sbox dark hot" data-a="tgo" data-v="${esc(t.id)}"><h3>Последняя срочная</h3><div class="lv">${bb(t.b)}<div><b>№ ${t.num} · ${esc(t.cat)}</b><small>${esc(bInfo(t.b).n)}</small></div></div><p>${esc(t.text.slice(0, 120))}${t.text.length > 120 ? "…" : ""}</p><p class="mt">${[esc(t.fio), day(t.ts) + " " + hm(t.ts), ago(t.ts)].filter(Boolean).join(" · ")}</p></button>` : `<div class="sbox"><h3>Последняя срочная</h3><p class="note" style="margin:0">Срочных заявок пока не было.</p></div>`}
+  <div class="sbox"><h3>Сводка заявок</h3>${kpi("tf", [[T.length, "сегодня", 0, "today"], [T.filter(x => x.urgent).length, "срочных сегодня", 1, "urg"], [W.length, "за 7 дней", 0, "week"]])}
+  ${bars(L, "tf")}
+  ${top.length ? `<div class="sl">Чаще всего · 7 дней</div><div class="tops">${top.map(([c, n]) => sbtn("tf", "c|" + c, `<i>${icon(c)}</i>${esc(c)} <b>${n}</b>`)).join("")}</div>` : ""}</div>
+  </aside>`;
+}
+function vSideJ() {
+  const V = S.d.visits, J = V.filter(x => x.st === "j"), today = dkey(Date.now()), wk = WK();
+  const T = J.filter(v => dkey(v.ts) === today), W = J.filter(v => new Date(v.ts) >= wk), P = V.filter(v => v.st === "p").length;
+  const rc = {}; W.forEach(v => v.rooms.forEach(r => { const k = r + "|" + v.b; rc[k] = (rc[k] || 0) + 1; }));
+  const top = Object.entries(rc).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const v = J[0];
+  return `<aside class="side">
+  <div class="sbox dark"><h3>Последний вход</h3>${v ? `<div class="lv">${bb(v.b)}<div><b>${esc(v.fio)}</b><small>${esc(v.org)}</small></div></div><p>${esc(v.rooms.join(", "))} · ${esc(v.goal)}</p><p class="mt">${esc(bInfo(v.b).n)} · ${hm(v.ts)} · ${ago(v.ts)}</p>` : `<p>Отметок пока нет.</p>`}</div>
+  <div class="sbox"><h3>Сводка входов</h3><div class="kpi">${sbtn("jf", "today", `<b>${T.length}</b><span>сегодня</span>`)}<button class="${P ? "r" : ""}" data-a="jpend"><b>${P}</b><span>на проверке</span></button>${sbtn("jf", "week", `<b>${W.length}</b><span>за 7 дней</span>`)}</div>
+  ${bars(J, "jf")}
+  ${top.length ? `<div class="sl">Чаще всего заходят · 7 дней</div><div class="tops">${top.map(([k, n]) => sbtn("jf", "r|" + k, `${bb(k.split("|")[1])}${esc(k.split("|")[0])} <b>${n}</b>`)).join("")}</div>` : ""}</div>
+  </aside>`;
+}
 function vTickets() {
-  const L = S.d.tickets;
-  return `<div class="tw"><div class="bar"><p class="note">${S.me.admin ? "Все заявки, новые сверху." : "Заявки по вашим категориям: " + esc(S.me.cats.join(", ") || "пока не назначены")}</p><span class="acts"><button class="xl" id="allseen" data-a="allseen"${L.some(isNew) ? "" : ' style="display:none"'}>Отметить все прочитанными</button><button class="xl" data-a="exp" data-v="t">Выгрузить в Excel</button></span></div>
-  ${L.length ? (() => { const t = L[0], b = bInfo(t.b); return `<div class="last${t.urgent ? " hot" : ""}"><span class="lk">Последняя заявка</span>${bb(t.b)}<span class="lw"><b>№ ${t.num} · ${esc(t.cat)}${t.urgent ? " · срочно" : ""}</b><small>${esc(b.n)} · ${esc(t.text.slice(0, 90))}${t.text.length > 90 ? "…" : ""}</small></span><span class="lt">${hm(t.ts)}<small>${ago(t.ts)}</small></span></div>`; })() : ""}
-  ${L.length ? `<div class="list">${byDay(L, { head: h => `<div class="dayh">${esc(h)}</div>`, item: tkCard })}</div>` : `<div class="empty">Заявок пока нет.</div>`}</div>`;
+  const fd = fdef(S.tf), L = fd ? S.d.tickets.filter(fd.f) : S.d.tickets;
+  return `<div class="tgrid"><div class="tw"><div class="bar"><p class="note">${S.me.admin ? "Все заявки, новые сверху." : "Заявки по вашим категориям: " + esc(S.me.cats.join(", ") || "пока не назначены")}</p><span class="acts"><button class="xl" id="allseen" data-a="allseen"${L.some(isNew) ? "" : ' style="display:none"'}>Отметить все прочитанными</button><button class="xl" data-a="exp" data-v="t">Выгрузить в Excel</button></span></div>
+  ${fchip("tf", L.length)}
+  ${L.length ? `<div class="list">${byDay(L, { head: h => `<div class="dayh">${esc(h)}</div>`, item: tkCard })}</div>` : `<div class="empty">${fd ? "Таких заявок нет." : "Заявок пока нет."}</div>`}</div>${vSideT()}</div>`;
 }
 
 /* ---------- журнал ---------- */
 const nameTag = n => (S.d.names || []).some(x => norm(x) === norm(n)) ? '<span class="tag ok">✓ знакомый</span>' : '<span class="tag q">? новое имя</span>';
 function vJournal() {
-  const P = S.d.visits.filter(v => v.st === "p"), J = S.d.visits.filter(v => v.st !== "p");
+  const fd = fdef(S.jf), P = S.d.visits.filter(v => v.st === "p"), J = S.d.visits.filter(v => v.st !== "p" && (!fd || fd.f(v)));
   const row = v => { const b = bInfo(v.b); return `<tr class="${v.st === "x" ? "ex" : ""}"><td data-l="Здание"><span class="bpill" style="--c:${b.color}">${bb(v.b)}<span><b>${esc(b.n)}</b><br>${esc(b.a)}</span></span></td><td class="tm" data-l="Время">${hm(v.ts)} ${day(v.ts)}</td><td data-l="ФИО"><span>${esc(v.fio)} ${nameTag(v.fio)}</span></td><td data-l="Организация">${esc(v.org)}</td><td data-l="Куда"><span>${esc(v.rooms.join(", "))}<br><span class="note">${esc(v.goal)}</span></span></td><td data-l=""><button class="lnk" data-a="vset" data-v="${v.id}" data-st="${v.st === "x" ? "j" : "x"}">${v.st === "x" ? "Вернуть" : "Не учитывать"}</button></td></tr>`; };
-  return `${P.length ? `<div class="rev"><h3>На проверке · ${P.length}</h3><p>Организация не из списка доверенных. В журнал и статистику не попадает, пока вы не решите.</p>
+  return `<div class="tgrid"><div class="tw">${fchip("jf", J.length)}${P.length && !fd ? `<div class="rev" id="pend"><h3>На проверке · ${P.length}</h3><p>Организация не из списка доверенных. В журнал и статистику не попадает, пока вы не решите.</p>
   ${P.map(v => `<div class="rv"><div><b>${esc(v.fio)}</b> ${nameTag(v.fio)} · «${esc(v.org)}»</div><div class="note" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${bb(v.b)} ${esc(bInfo(v.b).n)} · ${esc(v.rooms.join(", "))} · ${esc(v.goal)} · ${hm(v.ts)} ${day(v.ts)}</div>
   <div class="acts"><button class="pri" data-a="vset" data-v="${v.id}" data-st="j" data-trust="1">Внести и доверять</button><button data-a="vset" data-v="${v.id}" data-st="j">Только эту запись</button><button class="txt" data-a="vset" data-v="${v.id}" data-st="del">Удалить</button></div></div>`).join("")}</div>` : ""}
-  ${(() => { const v = J.find(x => x.st === "j"); if (!v) return ""; const b = bInfo(v.b); return `<div class="last"><span class="lk">Последний вход</span>${bb(v.b)}<span class="lw"><b>${esc(v.fio)}</b><small>${esc(v.org)} · ${esc(v.rooms.join(", "))} · ${esc(v.goal)} · ${esc(b.n)}</small></span><span class="lt">${hm(v.ts)}<small>${ago(v.ts)}</small></span></div>`; })()}
   <div class="bar"><p class="note">В журнале: ${J.filter(v => v.st !== "x").length}${J.some(v => v.st === "x") ? " · не учитываются: " + J.filter(v => v.st === "x").length : ""}</p><button class="xl" data-a="exp" data-v="j">Выгрузить в Excel</button></div>
   ${J.length ? `<div class="card scroll"><table class="stack"><thead><tr><th>Здание</th><th>Время</th><th>ФИО</th><th>Организация</th><th>Куда</th><th></th></tr></thead><tbody>${byDay(J, { head: h => `<tr class="dh"><td colspan="6">${esc(h)}</td></tr>`, item: row })}</tbody></table></div>` : `<div class="empty">Отметок пока нет.</div>`}
-  <p class="note">Зачёркнутые не идут в статистику и выгрузку Excel.</p>`;
+  <p class="note">Зачёркнутые не идут в статистику и выгрузку Excel.</p></div>${vSideJ()}</div>`;
 }
 
 /* ---------- админка ---------- */
@@ -398,6 +490,9 @@ document.addEventListener("click", async e => {
   else if (a === "reload") load();
   else if (a === "exp") { S.exp = { kind: v }; S.msg = ""; render(); }
   else if (a === "xgo") doExport();
+  else if (a === "tf" || a === "jf") { S[a] = S[a] === v ? "" : v; render(); const m = document.querySelector("main"); if (m) scrollTo({ top: 0, behavior: "smooth" }); }
+  else if (a === "jpend") { S.jf = ""; render(); const p = $("pend"); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  else if (a === "tgo") { S.tf = ""; render(); const c = document.querySelector('.tk[data-id="' + v + '"]'); if (c) { c.scrollIntoView({ behavior: "smooth", block: "center" }); c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 1600); } }
   else if (a === "allseen") { S.d.tickets.forEach(t => S.seen.add(t.id)); saveSeen(); render(); updBadge(); }
   else if (a === "vset") act(() => api("vset", { id: v, st: el.dataset.st, trust: !!el.dataset.trust }));
   else if (a === "ldel") act(() => api("list_edit", { key: el.dataset.k, op: "del", value: v }));
