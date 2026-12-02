@@ -142,6 +142,20 @@ tr.dh td{background:#F7F5F1;font-family:Oswald,sans-serif;font-weight:600;text-t
 .stbox{display:flex;flex-direction:column}
 .legwrap{margin-top:auto;margin-bottom:-2px;padding-top:12px;border-top:1px dashed var(--ln);opacity:.85}
 .legwrap .legend{margin-top:6px}
+.shw{position:relative}
+.shb svg{width:19px;height:19px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
+.tmh .tmx+.tmx,.tmh .shw+.tmx{margin-left:0}
+.tmh{gap:8px}
+.shm{position:absolute;right:0;top:46px;background:#fff;border:1px solid var(--ln);border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.18);padding:6px;min-width:230px;z-index:3;display:grid;gap:2px}
+.shm[hidden]{display:none}
+.shh{font-size:12px;font-weight:700;color:var(--mut);padding:6px 8px 4px}
+.shm button{display:flex;align-items:center;gap:10px;border:0;background:none;border-radius:9px;padding:7px 8px;font:inherit;font-size:14.5px;font-weight:600;color:var(--ink);cursor:pointer;text-align:left}
+.shm button:hover{background:#F3F1ED}
+.shm small{display:block;font-size:12px;font-weight:500;color:var(--mut)}
+.shm i{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none}
+.shm svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;border-radius:12px;padding:12px 18px;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:min(92vw,520px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
 .tma .red{color:var(--red);border-color:#EBC0BA}
 .tmw.vis .tmtx{font-weight:600}
 .tmw.vis.pend{border-top:8px solid var(--or)}.tmw.vis.pend .tmh .dot::before{background:var(--or)}
@@ -343,7 +357,7 @@ function tkModal(id) {
   const row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : "";
   const el = document.createElement("div"); el.className = "tmod"; el.id = "tmod";
   el.innerHTML = `<div class="tmw${t.urgent ? " hot" : ""}" role="dialog" aria-modal="true">
-   <div class="tmh"><div style="flex:1"><span class="dot">${t.urgent ? "Срочно" : "Обычная"}</span><h2>№ ${t.num} · ${esc(t.cat)}</h2></div><button class="tmx" data-a="tkclose" aria-label="Закрыть">✕</button></div>
+   <div class="tmh"><div style="flex:1"><span class="dot">${t.urgent ? "Срочно" : "Обычная"}</span><h2>№ ${t.num} · ${esc(t.cat)}</h2></div><div class="shw"><button class="tmx shb" data-a="shmenu" data-v="${esc(t.id)}" aria-label="Поделиться" title="Поделиться"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button><div class="shm" id="shm" hidden></div></div><button class="tmx" data-a="tkclose" aria-label="Закрыть">✕</button></div>
    <div class="tmb">
     <div class="adr" style="--c:${b.color}">${bb(t.b)}<span><b>${esc(b.n)}</b> · ${esc(b.a)}</span></div>
     <div class="tmtx">${esc(t.text)}</div>
@@ -356,11 +370,102 @@ function tkModal(id) {
      ${S.me.admin ? row("Отвечают", resp.length ? esc(resp.join(", ")) : '<span style="color:var(--mut);font-weight:500">никто — письмо уходит админам</span>') : ""}
      ${row("Письмо ушло", t.sent_to ? esc(t.sent_to) : '<span style="color:var(--red)">не отправлено</span>')}
     </dl>
-    <div class="tma">${tel ? `<a class="pri" href="tel:${esc(tel)}">Позвонить автору</a>` : ""}${mail ? `<a class="pri" href="mailto:${esc(mail)}?subject=${encodeURIComponent("Заявка № " + t.num + " · " + t.cat)}">Написать автору</a>` : ""}<button data-a="tkcopy" data-v="${esc(t.id)}">Скопировать текст заявки</button><button data-a="tkclose">Закрыть</button></div>
+    <div class="tma">${tel ? `<a class="pri" href="tel:${esc(tel)}">Позвонить автору</a>` : ""}${mail ? `<a class="pri" href="mailto:${esc(mail)}?subject=${encodeURIComponent("Заявка № " + t.num + " · " + t.cat)}">Написать автору</a>` : ""}<button data-a="tkclose">Закрыть</button></div>
    </div></div>`;
   document.body.appendChild(el); document.body.style.overflow = "hidden";
+  tkImage(t);
 }
 function closeTk() { const m = $("tmod"); if (m) m.remove(); document.body.style.overflow = ""; }
+/* ---------- «Поделиться»: чтобы добавить новое место, допишите строку в SHARE ---------- */
+const touch = () => matchMedia("(pointer:coarse)").matches;
+function toast(msg) { let el = $("toast"); if (!el) { el = document.createElement("div"); el.id = "toast"; document.body.appendChild(el); } el.textContent = msg; el.className = "show"; clearTimeout(toast.t); toast.t = setTimeout(() => el.className = "", 4200); }
+async function copyText(x) { try { await navigator.clipboard.writeText(x); return true; } catch (_) { return false; } }
+const SHARE = [
+  { id: "max", name: "MAX", sub: "картинкой", ic: '<path d="M4 5h16v11H9l-5 4z"/>', color: "#6B4DF0",
+    run: async (t, x) => {
+      if (touch()) { if (await shareImage(t, x)) return; location.href = "https://max.ru/:share?text=" + encodeURIComponent(x); return; }
+      const ok = await copyImage(t); window.open("https://web.max.ru/", "_blank", "noopener");
+      toast(ok ? "Картинка заявки скопирована. В MAX выберите чат и вставьте (⌘V)." : "Не получилось скопировать картинку — нажмите «Скачать картинку»."); } },
+  { id: "ymail", name: "Яндекс Почта", sub: "картинка во вложении", ic: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', color: "#E5432E",
+    run: async (t, x) => {
+      if (touch() && await shareImage(t, x)) return;
+      const w = window.open("about:blank", "_blank"); downloadFile(await tkImage(t));
+      const m = "mailto:?subject=" + encodeURIComponent("Заявка № " + t.num + (t.urgent ? " · СРОЧНО" : "") + " · " + t.cat) + "&body=" + encodeURIComponent(x);
+      const u = "https://mail.yandex.ru/compose?mailto=" + encodeURIComponent(m); if (w) w.location = u; else window.open(u, "_blank", "noopener");
+      toast("Картинка сохранена в «Загрузки» — перетащите её в письмо."); } },
+  { id: "png", name: "Скачать картинку", ic: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>', color: "#3E7C5A",
+    run: async t => { downloadFile(await tkImage(t)); toast("Картинка заявки сохранена"); } },
+  { id: "copy", name: "Скопировать текст", ic: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>', color: "#62656D",
+    run: async (t, x) => toast(await copyText(x) ? "Текст заявки скопирован" : "Не получилось скопировать") },
+];
+function shMenu(id) {
+  const m = $("shm"); if (!m) return;
+  if (!m.hidden) { m.hidden = true; return; }
+  m.innerHTML = `<div class="shh">Отправить заявку</div>` + SHARE.map(s => `<button data-a="shgo" data-v="${esc(id)}" data-s="${s.id}"><i style="background:${s.color}"><svg viewBox="0 0 24 24">${s.ic}</svg></i><span>${esc(s.name)}${s.sub ? `<small>${esc(s.sub)}</small>` : ""}</span></button>`).join("");
+  m.hidden = false;
+}
+/* ---------- заявка картинкой (PNG 1080 px) ---------- */
+S.img = {};
+function rr(x, X, Y, W, H, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); }
+function wrap(x, text, maxW) { const out = []; String(text).split("\n").forEach(par => { let line = ""; par.split(/\s+/).forEach(w => { const t = line ? line + " " + w : w; if (x.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }); out.push(line); }); return out; }
+const loadImg = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+async function tkImage(t) {
+  if (S.img[t.id]) return S.img[t.id];
+  return S.img[t.id] = (async () => {
+    try { await Promise.all(["600 40px Oswald", "800 30px Manrope", "500 30px Manrope", "700 30px Manrope"].map(f => document.fonts.load(f))); } catch (_) {}
+    let photo = null;
+    if (t.photo) try { const r = await fetch(`${A.API}?action=photo&id=${encodeURIComponent(t.id)}&t=${encodeURIComponent(S.token)}`); if (r.ok) photo = await loadImg(URL.createObjectURL(await r.blob())); } catch (_) {}
+    const logo = await loadImg("logo-dark.png");
+    const W = 1080, P = 56, IW = W - 2 * P, b = bInfo(t.b), red = "#C0392B", ink = "#282E3C", mut = "#6A6D75";
+    const cv = document.createElement("canvas"), x = cv.getContext("2d");
+    const full = new Date(t.ts).toLocaleString("ru-RU", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: TZ });
+    const rows = [["Где", [t.floor ? "этаж " + t.floor : "", t.place].filter(Boolean).join(", ") || "место не указано"], ["Когда", full], ["Кто", [t.who, t.fio, t.contact].filter(Boolean).join(" · ") || "не представился"]];
+    const draw = go => {
+      let y = 0;
+      // шапка
+      if (go) { x.fillStyle = t.urgent ? red : ink; x.fillRect(0, 0, W, 150); if (logo) x.drawImage(logo, P, 38, 74, 74 * logo.height / logo.width);
+        x.fillStyle = "#fff"; x.font = "600 40px Oswald"; x.textBaseline = "alphabetic"; x.fillText("ДОБРЫЙ АССИСТЕНТ 547", P + 96, 84);
+        x.font = "500 26px Manrope"; x.fillStyle = t.urgent ? "#FBE3DF" : "#C9CBD1"; x.fillText("Заявка о поломке", P + 96, 120);
+        x.textAlign = "right"; x.font = "600 52px Oswald"; x.fillStyle = "#fff"; x.fillText("№ " + t.num, W - P, 96); x.textAlign = "left"; }
+      y = 150 + 48;
+      // срочность + категория
+      x.font = "800 26px Manrope"; const lab = t.urgent ? "● СРОЧНО" : "ОБЫЧНАЯ", lw = x.measureText(lab).width + 36;
+      if (go) { rr(x, P, y, lw, 46, 12); x.fillStyle = t.urgent ? red : "#EDEAE4"; x.fill(); x.fillStyle = t.urgent ? "#fff" : mut; x.fillText(lab, P + 18, y + 32); }
+      y += 46 + 22;
+      x.font = "600 64px Oswald"; const cat = wrap(x, t.cat.toUpperCase(), IW);
+      cat.forEach(l => { y += 70; if (go) { x.fillStyle = t.urgent ? "#8E2A1F" : ink; x.fillText(l, P, y); } }); y += 30;
+      // текст — главное, крупно
+      x.font = "800 46px Manrope"; const tx = wrap(x, t.text, IW - 86), th = tx.length * 62 + 60;
+      if (go) { rr(x, P, y, IW, th, 22); x.fillStyle = t.urgent ? "#FBE3DF" : "#FCEBDC"; x.fill();
+        x.save(); rr(x, P, y, IW, th, 22); x.clip(); x.fillStyle = t.urgent ? red : "#D88644"; x.fillRect(P, y, 12, th); x.restore();
+        x.fillStyle = t.urgent ? "#7A1E14" : ink; tx.forEach((l, i) => x.fillText(l, P + 46, y + 74 + i * 62)); }
+      y += th + 26;
+      // здание
+      if (go) { rr(x, P, y, IW, 84, 18); x.fillStyle = b.color + "22"; x.fill(); rr(x, P + 14, y + 14, 56, 56, 12); x.fillStyle = b.color; x.fill();
+        x.fillStyle = "#fff"; x.font = "800 24px Manrope"; x.textAlign = "center"; x.fillText(b.c, P + 42, y + 51); x.textAlign = "left";
+        x.fillStyle = ink; x.font = "800 30px Manrope"; x.fillText(b.n, P + 90, y + 40); x.font = "500 24px Manrope"; x.fillStyle = mut; x.fillText(b.a, P + 90, y + 70); }
+      y += 84 + 26;
+      // фото
+      if (photo) { const ph = Math.min(720, Math.round(IW * photo.height / photo.width));
+        if (go) { x.save(); rr(x, P, y, IW, ph, 20); x.clip(); const s = Math.max(IW / photo.width, ph / photo.height), dw = photo.width * s, dh = photo.height * s; x.drawImage(photo, P + (IW - dw) / 2, y + (ph - dh) / 2, dw, dh); x.restore(); }
+        y += ph + 26; }
+      // строки
+      rows.forEach(([k, v]) => { x.font = "500 28px Manrope"; const vl = wrap(x, v, IW - 170);
+        if (go) { x.fillStyle = mut; x.fillText(k, P, y + 34); x.fillStyle = ink; x.font = "700 28px Manrope"; vl.forEach((l, i) => x.fillText(l, P + 170, y + 34 + i * 38)); }
+        y += vl.length * 38 + 18; });
+      y += 20;
+      if (go) { x.fillStyle = "#E4E0D9"; x.fillRect(P, y, IW, 2); x.font = "500 22px Manrope"; x.fillStyle = "#9A9890"; x.fillText("Московская школа 547 · отправлено из кабинета «Добрый ассистент»", P, y + 46); }
+      return y + 80;
+    };
+    cv.width = W; cv.height = 2000; const H = draw(false); cv.height = H;
+    x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); draw(true);
+    const blob = await new Promise(ok => cv.toBlob(ok, "image/png"));
+    return new File([blob], `zayavka-${t.num}.png`, { type: "image/png" });
+  })();
+}
+function downloadFile(f) { const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+async function copyImage(t) { try { await navigator.clipboard.write([new ClipboardItem({ "image/png": tkImage(t) })]); return true; } catch (_) { return false; } }
+async function shareImage(t, x) { const f = await tkImage(t); if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: "Заявка № " + t.num }); return true; } catch (e) { return e.name === "AbortError"; } } return false; }
 function tkText(t) { const b = bInfo(t.b); return [`Заявка № ${t.num}${t.urgent ? " · СРОЧНО" : ""} · ${t.cat}`, `${b.n}, ${b.a}`, [t.floor ? "этаж " + t.floor : "", t.place].filter(Boolean).join(", "), t.text, [t.who, t.fio, t.contact].filter(Boolean).join(", "), day(t.ts) + " " + hm(t.ts)].filter(Boolean).join("\n"); }
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeTk(); });
 
@@ -597,6 +702,7 @@ function syncEd() { const e = S.edit; if (!e) return; const n = $("en"), m = $("
 async function act(fn) { try { await fn(); await load(true); } catch (e) { S.msg = e.message; S.lerr = S.edit || S.exp ? S.lerr : e.message; render(); } }
 document.addEventListener("click", async e => {
   if (e.target.id === "tmod") return closeTk();
+  { const m = $("shm"); if (m && !m.hidden && !e.target.closest(".shw")) m.hidden = true; }
   { const c = e.target.closest(".tk"); if (c && !e.target.closest("a,button")) return tkModal(c.dataset.id); }
   { const r = e.target.closest("[data-vid]"); if (r && !e.target.closest("a,button")) return vModal(r.dataset.vid); }
   if (e.target.id === "ov") { S.edit = null; S.exp = null; S.msg = ""; return render(); }
@@ -611,6 +717,8 @@ document.addEventListener("click", async e => {
   else if (a === "jpend") { S.jf = ""; render(); const p = $("pend"); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" }); }
   else if (a === "tgo") { S.tf = ""; render(); const c = document.querySelector('.tk[data-id="' + v + '"]'); if (c) { c.scrollIntoView({ behavior: "smooth", block: "center" }); c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 1600); } }
   else if (a === "tkclose") closeTk();
+  else if (a === "shmenu") shMenu(v);
+  else if (a === "shgo") { const t = S.d.tickets.find(x => x.id === v), sh = SHARE.find(x => x.id === el.dataset.s); $("shm").hidden = true; if (t && sh) sh.run(t, tkText(t)); }
   else if (a === "vopen") vModal(v);
   else if (a === "tkcopy") { const t = S.d.tickets.find(x => x.id === v); try { await navigator.clipboard.writeText(tkText(t)); el.textContent = "Скопировано ✓"; } catch (_) { el.textContent = "Не получилось скопировать"; } }
   else if (a === "allseen") { S.d.tickets.forEach(t => S.seen.add(t.id)); saveSeen(); render(); updBadge(); }
