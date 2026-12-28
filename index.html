@@ -117,6 +117,18 @@ textarea.in{min-height:90px;resize:vertical}
 .ring{width:100px;height:100px;border-radius:50%;display:grid;place-items:center;margin-bottom:18px;animation:pop .45s ease}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.ring{animation:none}}
+/* ---------- доработка дизайна 28.12.2026: меньше рамок, кнопка всегда под рукой, отклик на нажатие ---------- */
+.ct{border-color:transparent;background:#F4F2EE;transition:background-color .15s,border-color .15s,box-shadow .15s,transform .12s cubic-bezier(.2,.8,.2,1)}
+.ct:hover{background:#EEEBE5}
+.ct.on{background:#FBEBDD;border-color:var(--or);box-shadow:inset 0 0 0 1px var(--or)}
+.ct.on::after{content:"✓";margin-left:auto;font-weight:800;color:var(--or)}
+.sec.soft .ct{background:#fff}
+.ct:active,.btn:active,.pill:active,.segm button:active,.big button:active,.sos:active{transform:scale(.98)}
+.btn,.big button,.sos,.segm button{transition:transform .12s cubic-bezier(.2,.8,.2,1),background-color .15s,box-shadow .15s}
+.big button:active{transform:scale(.985)}
+/* «Отправить» всегда у нижнего края экрана, пока заполняешь форму */
+.btn.o[data-a=sendT],.btn.d[data-a=sendR],.btn.o[data-a=sendR]{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 10px 26px rgba(40,46,60,.24)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .done h1{margin-bottom:6px}
 .done p{margin:4px 0;color:var(--mut)}
 .pill{margin-top:14px;background:#fff;border:1px solid var(--ln);border-radius:12px;padding:10px 14px;font-size:14px;text-align:left;width:100%}
