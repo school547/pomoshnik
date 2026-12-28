@@ -207,6 +207,11 @@ tr.dh td{background:#F7F5F1;font-family:Oswald,sans-serif;font-weight:600;text-t
 .stl{font-size:13.5px;font-weight:700;margin-top:8px;padding:6px 10px;border-radius:9px;display:inline-block}
 .stl.s-new{background:#FBEBDD;color:#9A5A21}.stl.s-work{background:#E6EEF8;color:#1F5FA8}.stl.s-done{background:#E5F1E1;color:#2F6B3A}
 .stl.late{background:#EEE6F8;color:#5B2E91}
+.tk.arrive{animation:arrive 2.4s ease}
+@keyframes arrive{0%,35%{box-shadow:0 0 0 4px #F2B37A,0 10px 30px rgba(216,134,68,.35)}100%{box-shadow:none}}
+.live{font-size:12.5px;color:#5E7D5A;font-weight:600;align-self:center;white-space:nowrap}
+.live i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#5E9A55;margin-right:6px;vertical-align:1px;animation:livep 2s ease-in-out infinite}
+@keyframes livep{50%{opacity:.25}}
 .tk.done{opacity:.72}.tk.done:hover{opacity:1}
 .tk.lt{outline:2px dashed #A98BD6;outline-offset:-2px}
 .obox{background:#fff;border:1px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:14px;display:grid;gap:10px}
@@ -367,11 +372,26 @@ async function api(action, data) {
 async function load(quiet) {
   if (!S.token) return render();
   if (!quiet) { S.loading = true; render(); }
-  try { const j = await api("data"); j.tickets.sort((x, y) => (y.ts > x.ts) - (y.ts < x.ts) || y.num - x.num); if (j.visits) j.visits.sort((x, y) => (y.ts > x.ts) - (y.ts < x.ts)); S.d = j; S.me = j.me; S.lerr = ""; loadSeen(); }
+  const before = S.d ? new Set(S.d.tickets.map(t => t.id)) : null, vBefore = S.d && S.d.visits ? new Set(S.d.visits.map(v => v.id)) : null;
+  try { const j = await api("data"); j.tickets.sort((x, y) => (y.ts > x.ts) - (y.ts < x.ts) || y.num - x.num); if (j.visits) j.visits.sort((x, y) => (y.ts > x.ts) - (y.ts < x.ts)); S.d = j; S.me = j.me; S.lerr = ""; loadSeen(); S.synced = Date.now();
+    if (quiet && before) { const fresh = j.tickets.filter(t => !before.has(t.id)); S.arrived = new Set(fresh.map(t => t.id)); if (fresh.length) arrivedToast(fresh);
+      const vf = vBefore && j.visits ? j.visits.filter(v => !vBefore.has(v.id)) : []; if (vf.length && S.tab === "j") toast("Новая отметка входа: " + vf[0].fio); } }
   catch (e) { S.lerr = e.message; }
   S.loading = false;
-  if (!(quiet && S.edit)) render();
+  if (quiet && (S.edit || S.exp || typing())) { S.pending = true; return; }
+  S.pending = false; render();
 }
+/* ---------- автообновление: 30 с, пока кабинет на экране; 2 мин в фоне; сразу при возвращении ---------- */
+const typing = () => { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !!a.value; };
+function arrivedToast(L) {
+  const u = L.filter(t => t.urgent), t = u[0] || L[0];
+  toast((u.length ? "🔴 Новая срочная заявка" : "🔔 Новая заявка") + ` № ${t.num} · ${t.cat} · ${bInfo(t.b).n}` + (L.length > 1 ? ` (и ещё ${L.length - 1})` : ""), 9000);
+}
+function syncTick() { if (!S.token || S.loading) return; load(true); }
+let syncTimer = null;
+function syncPlan() { clearInterval(syncTimer); syncTimer = setInterval(syncTick, document.visibilityState === "visible" ? 30000 : 120000); }
+document.addEventListener("visibilitychange", () => { syncPlan(); if (document.visibilityState === "visible" && S.synced && Date.now() - S.synced > 15000) syncTick(); });
+document.addEventListener("focusout", () => setTimeout(() => { if (S.pending && !typing() && !S.edit && !S.exp) { S.pending = false; render(); } }, 50));
 function logout(silent) {
   if (!silent && S.token) api("logout").catch(() => {});
   S.token = ""; S.me = null; S.d = null; ls.set("pm_token", null); render();
@@ -460,7 +480,7 @@ function stBlock(t) {
 }
 function tkCard(t) {
   const b = bInfo(t.b);
-  return `<div class="tk${t.urgent && isOpen(t) ? " hot" : ""}${isNew(t) ? " new" : ""}${t.st === "done" ? " done" : ""}${isLate(t) ? " lt" : ""}" data-id="${esc(t.id)}"><div class="adr" style="--c:${b.color}">${bb(t.b)}<span><b>${esc(b.n)}</b> · ${esc(b.a)}</span></div>
+  return `<div class="tk${S.arrived && S.arrived.has(t.id) ? " arrive" : ""}${t.urgent && isOpen(t) ? " hot" : ""}${isNew(t) ? " new" : ""}${t.st === "done" ? " done" : ""}${isLate(t) ? " lt" : ""}" data-id="${esc(t.id)}"><div class="adr" style="--c:${b.color}">${bb(t.b)}<span><b>${esc(b.n)}</b> · ${esc(b.a)}</span></div>
   <div class="h">${isNew(t) ? '<span class="nbadge">Новая</span>' : ""}<span class="dot">${t.urgent ? "Срочно" : "Обычная"}</span><span>№ ${t.num} · ${esc(t.cat)}</span></div><div class="t">${hm(t.ts)}<br>${day(t.ts)}</div>
   <div class="m">${[t.floor ? "Этаж " + esc(t.floor) : "", esc(t.place)].filter(Boolean).join(" · ") || "Место не указано"}</div>
   <div class="x">${esc(t.text)}</div>
@@ -502,7 +522,7 @@ function tkModal(id) {
 function closeTk() { const m = $("tmod"); if (m) m.remove(); document.body.style.overflow = ""; }
 /* ---------- «Поделиться»: чтобы добавить новое место, допишите строку в SHARE ---------- */
 const touch = () => matchMedia("(pointer:coarse)").matches;
-function toast(msg) { let el = $("toast"); if (!el) { el = document.createElement("div"); el.id = "toast"; document.body.appendChild(el); } el.textContent = msg; el.className = "show"; clearTimeout(toast.t); toast.t = setTimeout(() => el.className = "", 4200); }
+function toast(msg, ms) { let el = $("toast"); if (!el) { el = document.createElement("div"); el.id = "toast"; document.body.appendChild(el); } el.textContent = msg; el.className = "show"; clearTimeout(toast.t); toast.t = setTimeout(() => el.className = "", ms || 4200); }
 async function copyText(x, t) {
   if (t && window.ClipboardItem) try { await navigator.clipboard.write([new ClipboardItem({ "text/plain": new Blob([x], { type: "text/plain" }), "text/html": new Blob([tkHtml(t)], { type: "text/html" }) })]); return true; } catch (_) {}
   try { await navigator.clipboard.writeText(x); return true; } catch (_) { return false; } }
@@ -679,7 +699,7 @@ async function devModal() {
     ${me.super ? `<p class="note" style="margin:0">Почта главного админа задаётся в настройках Облака (переменная ADMIN_EMAIL).</p>` : `<input class="inp" id="pke" type="email" placeholder="новая почта, например ivanov@547.team" autocomplete="off">`}
    </section>
    <section><div class="sl">Сменить пароль</div>
-    <div class="pk2"><input class="inp" id="pkp1" type="password" placeholder="новый пароль, от 6 символов" autocomplete="new-password"><input class="inp" id="pkp2" type="password" placeholder="ещё раз" autocomplete="new-password"></div>
+    <div class="pk2"><input class="inp" id="pkp1" type="password" placeholder="новый пароль, от 8 символов" autocomplete="new-password"><input class="inp" id="pkp2" type="password" placeholder="ещё раз" autocomplete="new-password"></div>
    </section>
    <section class="pkc"><div class="sl">Для сохранения введите текущий пароль</div>
     <div class="pk2"><input class="inp" id="pkc" type="password" placeholder="текущий пароль" autocomplete="current-password"><button class="btn o" data-a="mesave">Сохранить изменения</button></div>
@@ -694,7 +714,7 @@ async function devModal() {
 async function meSave(btn) {
   const v = id => ($(id) ? $(id).value.trim() : ""), e = $("pkerr"), show = m => { e.textContent = m; e.hidden = !m; };
   const p1 = v("pkp1"), p2 = v("pkp2"), em = v("pke"), nm = v("pkn"), cur = $("pkc").value;
-  if (p1 && p1.length < 6) return show("Новый пароль — не короче 6 символов");
+  if (p1 && p1.length < 8) return show("Новый пароль — не короче 8 символов");
   if (p1 !== p2) return show("Новые пароли не совпадают");
   if (!p1 && !em && (!nm || nm === S.me.name)) return show("Вы ничего не поменяли");
   if (!cur) { $("pkc").focus(); return show("Введите текущий пароль"); }
@@ -811,7 +831,7 @@ function vSideJ() {
 }
 function vTickets() {
   const fd = fdef(S.tf), L = fd ? S.d.tickets.filter(fd.f) : S.d.tickets;
-  return `<div class="tgrid"><div class="tw"><div class="bar"><p class="note">${S.me.admin ? "Все заявки, новые сверху." : "Заявки по вашим категориям: " + esc(S.me.cats.join(", ") || "пока не назначены")}</p><span class="acts"><button class="xl" id="allseen" data-a="allseen"${L.some(isNew) ? "" : ' style="display:none"'}>Отметить все прочитанными</button><button class="xl" data-a="exp" data-v="t">Выгрузить в Excel</button></span></div>
+  return `<div class="tgrid"><div class="tw"><div class="bar"><p class="note">${S.me.admin ? "Все заявки, новые сверху." : "Заявки по вашим категориям: " + esc(S.me.cats.join(", ") || "пока не назначены")}</p><span class="acts"><span class="live" title="Список обновляется сам каждые 30 секунд"><i></i>обновляется сам</span><button class="xl" id="allseen" data-a="allseen"${L.some(isNew) ? "" : ' style="display:none"'}>Отметить все прочитанными</button><button class="xl" data-a="exp" data-v="t">Выгрузить в Excel</button></span></div>
   ${openBox(S.d.tickets)}${fchip("tf", L.length)}
   ${L.length ? `<div class="list">${byDay(L, { head: h => `<div class="dayh">${esc(h)}</div>`, item: tkCard })}</div>` : `<div class="empty">${fd ? "Таких заявок нет." : "Заявок пока нет."}</div>`}</div>${vSideT()}</div>`;
 }
@@ -848,10 +868,11 @@ function vAdmin() {
 }
 function vEdit() {
   const e = S.edit, nw = !e.orig;
+  if (e.super && !S.me.super) return `<div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true" aria-label="Карточка сотрудника"><h3>${esc(e.name)}</h3><p class="note">Это главный админ. Его карточку и пароль меняет только он сам.</p><div class="row2"><button class="btn l" data-a="edclose">Закрыть</button></div></div></div>`;
   return `<div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true" aria-label="Карточка сотрудника"><h3>${nw ? "Новый сотрудник" : "Карточка сотрудника"}</h3>
   <div class="lbl">ФИО</div><input class="inp" id="en" value="${esc(e.name)}" maxlength="120">
   <div class="lbl">Почта — это логин и адрес для писем о заявках</div><input class="inp" id="em" type="email" value="${esc(e.email)}" placeholder="name@547.team">
-  <div class="lbl">${nw ? "Пароль для входа (не короче 6 символов)" : "Новый пароль — оставьте пустым, чтобы не менять"}</div><input class="inp" id="ep" type="text" autocomplete="new-password" value="${esc(e.pw || "")}" placeholder="${nw ? "Придумайте пароль" : "••••••"}">
+  <div class="lbl">${nw ? "Пароль для входа (не короче 8 символов)" : "Новый пароль — оставьте пустым, чтобы не менять"}</div><input class="inp" id="ep" type="text" autocomplete="new-password" value="${esc(e.pw || "")}" placeholder="${nw ? "Придумайте пароль" : "••••••"}">
   <div class="lbl">Отвечает за</div><div class="tiles">${S.d.cats.map(c => `<button type="button" class="ct${e.cats.includes(c) ? " on" : ""}" data-a="edcat" data-v="${esc(c)}">${icon(c)}${esc(c)}</button>`).join("")}</div>
   <label class="adq"><input type="checkbox" id="ea"${e.admin ? " checked" : ""}${e.super ? " disabled" : ""}> Админ — видит всё и управляет доступами</label>
   ${S.msg ? `<div class="err">${esc(S.msg)}</div>` : ""}
@@ -1009,7 +1030,7 @@ document.addEventListener("click", async e => {
   else if (a === "edsave") {
     syncEd(); const ed = S.edit;
     if (!ed.name.trim() || !ed.email.includes("@")) { S.msg = "Впишите ФИО и почту."; return render(); }
-    if (!ed.orig && ed.pw.length < 6) { S.msg = "Задайте пароль — не короче 6 символов."; return render(); }
+    if ((!ed.orig || ed.pw) && ed.pw.length < 8) { S.msg = "Пароль — не короче 8 символов."; return render(); }
     try { await api("staff_save", { orig: ed.orig, name: ed.name.trim(), email: ed.email.trim(), cats: ed.cats, admin: ed.admin || ed.super, password: ed.pw }); S.edit = null; S.msg = ""; await load(true); }
     catch (x) { S.msg = x.message; render(); }
   }
@@ -1033,7 +1054,7 @@ document.addEventListener("submit", async e => {
 });
 document.addEventListener("change", e => { if (e.target.id === "scat") { S.scat = e.target.value; render(); } });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && (S.edit || S.exp)) { S.edit = null; S.exp = null; S.msg = ""; render(); } });
-setInterval(() => { if (S.token && !S.edit && !S.exp && document.visibilityState === "visible") load(true); }, 60000);
+syncPlan();
 load();
 }
 </script>
