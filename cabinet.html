@@ -214,6 +214,12 @@ tr.dh td{background:#F7F5F1;font-family:Oswald,sans-serif;font-weight:600;text-t
 @keyframes livep{50%{opacity:.25}}
 .tk.done{opacity:.72}.tk.done:hover{opacity:1}
 .tk.lt{outline:2px dashed #A98BD6;outline-offset:-2px}
+/* доработка 28.12.2026: статус по ширине текста, отклик на нажатие */
+.tk .stl{justify-self:start;grid-column:1/-1}
+.tk:active{transform:scale(.995)}
+.btn,.tab,.fchip{transition:transform .12s cubic-bezier(.2,.8,.2,1),background-color .15s,box-shadow .15s}
+.btn:active:not(:disabled){transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .obox{background:#fff;border:1px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:14px;display:grid;gap:10px}
 .obox.ok{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#F2F8EF;border-color:#CFE0C7;color:#2F6B3A}
 .obig{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
